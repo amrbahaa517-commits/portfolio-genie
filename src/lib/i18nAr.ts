@@ -87,7 +87,6 @@ export const AR: Record<string, string> = {
   'Login': 'تسجيل الدخول',
   'Sign Up': 'إنشاء حساب',
   'Dark': 'داكن',
-  'Digital Egypt Pioneers Initiative (DEPI) Capstone': 'مشروع تخرج مبادرة رواد مصر الرقمية (DEPI)',
 
   'Dashboard / Generate Portfolio': 'لوحة التحكم / إنشاء البورتفوليو',
   'Dashboard / Profile': 'لوحة التحكم / الملف',

@@ -490,12 +490,6 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-4">
             <span className="font-semibold text-slate-900 dark:text-slate-100">PortfolioGenie</span>
-            <span>·</span>
-            <span>
-              {isAr
-                ? 'مشروع تخرج مبادرة رواد مصر الرقمية (DEPI)'
-                : 'Digital Egypt Pioneers Initiative (DEPI) Capstone'}
-            </span>
           </div>
           <div className="flex items-center gap-4">
             <Link to="/login" className="hover:text-slate-900 dark:hover:text-white">
