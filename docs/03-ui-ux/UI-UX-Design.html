@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>PortfolioGenie — UI UX</title>
+<link rel="stylesheet" href="../assets/print.css">
+<style>
+  h1 { font-size: 21pt; margin-bottom: 6px; border-bottom: 4px solid #2563eb; padding-bottom: 10px; }
+  h2 { page-break-after: avoid; }
+  h3 { page-break-after: avoid; }
+  table, pre, img { page-break-inside: avoid; }
+  img { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; margin: 6px 0 10px; }
+  hr { border: 0; border-top: 1px solid #e2e8f0; margin: 14px 0; }
+  blockquote { border-right: 4px solid #cbd5e1; margin: 0 0 10px; padding: 4px 12px; color: #475569; }
+  a { color: #1d4ed8; text-decoration: none; }
+</style>
+</head>
+<body>
+<h1 id="دليل-واجهة-المستخدم-وتجربة-المستخدم-في-portfoliogenie">دليل واجهة المستخدم وتجربة المستخدم في PortfolioGenie</h1>
+<p><strong>المشروع:</strong> PortfolioGenie — منصة بناء بورتفوليو للمطورين <strong>المسار:</strong> React Front-End — مبادرة رواد مصر الرقمية (DEPI) <strong>التطبيق المباشر:</strong> <a href="https://portfolio-genie-app.vercel.app" class="uri">https://portfolio-genie-app.vercel.app</a></p>
+<hr />
+<h2 id="ملاحظة-عن-ملفات-التصميم">1. ملاحظة عن ملفات التصميم</h2>
+<p><strong>لا يوجد ملف Figma لهذا المشروع.</strong> التصميم نُفّذ مباشرة داخل الكود بـ React وTailwind CSS، ولم يُسبق بملف تصميم في أي أداة رسم. لذلك يعتمد هذا المستند على <strong>لقطات حقيقية من التطبيق المنشور</strong> (القسم 9) وعلى وصف نظام التصميم كما هو مكتوب فعليًا في الكود: الألوان والخطوط والمكوّنات وقواعد التجاوب. أي مرجع لملف تصميم خارجي في هذا المشروع غير موجود ولا يمكن تقديمه.</p>
+<hr />
+<h2 id="مبادئ-التصميم">2. مبادئ التصميم</h2>
+<ol type="1">
+<li><strong>الوضوح قبل الزينة:</strong> كل شاشة تقول للمستخدم أين هو وماذا يفعل التالي، والشاشة الرئيسية للوحة التحكم تعرض قائمة “ما ينقص” بدل ترك المستخدم يبحث.</li>
+<li><strong>العربية أولًا:</strong> الاتجاه والخطوط والتخطيط مبنيّة أصلًا للعربية (RTL)، والإنجليزية نسخة كاملة منها لا العكس.</li>
+<li><strong>لا زر بلا نتيجة:</strong> أي عنصر غير مكتمل يظهر بوسم «قريبًا» ومعطّلًا بصريًا ووظيفيًا.</li>
+<li><strong>المعاينة الفورية:</strong> أي تعديل يظهر في معاينة حية بجانب المحرر، فلا يحتاج المستخدم إلى حفظ ثم فحص.</li>
+<li><strong>قلة الاحتكاك:</strong> ثلاث طرق دخول، واستيراد من GitHub، وتوليد من CV، حتى لا يبدأ المستخدم من صفحة بيضاء.</li>
+</ol>
+<hr />
+<h2 id="نظام-التصميم-design-system">3. نظام التصميم (Design System)</h2>
+<h3 id="الألوان">3.1 الألوان</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الدور</th>
+<th>القيمة</th>
+<th>الاستخدام</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>اللون الأساسي</td>
+<td><code>#2563EB</code> (أزرق)</td>
+<td>الأزرار الرئيسية، الروابط، التمييز، وحالة التركيز</td>
+</tr>
+<tr class="even">
+<td>محايد داكن</td>
+<td><code>slate-900</code> / <code>slate-950</code></td>
+<td>النصوص الأساسية والوضع الداكن</td>
+</tr>
+<tr class="odd">
+<td>محايد متوسط</td>
+<td><code>slate-500</code> / <code>slate-600</code></td>
+<td>النصوص الثانوية والوصف</td>
+</tr>
+<tr class="even">
+<td>حدود وفواصل</td>
+<td><code>slate-200</code> / <code>slate-800</code></td>
+<td>البطاقات، الفواصل، الحدود</td>
+</tr>
+<tr class="odd">
+<td>خلفية</td>
+<td><code>#FFFFFF</code> / <code>slate-950</code></td>
+<td>الوضع الفاتح / الداكن</td>
+</tr>
+<tr class="even">
+<td>لون التمييز في البورتفوليو</td>
+<td>يختاره المستخدم (<code>theme.primaryColor</code>)</td>
+<td>يُطبَّق على القالب المنشور كاملًا</td>
+</tr>
+</tbody>
+</table>
+<p>اللون الأساسي في البورتفوليو ليس ثابتًا: القالب يقرأ لون المستخدم ويبنيه في كل مكان — الأزرار، الخطوط، التوهجات، النقاط — لذلك تغيير لون واحد يعيد تشكيل هوية الصفحة كلها.</p>
+<h3 id="الخطوط">3.2 الخطوط</h3>
+<table>
+<thead>
+<tr class="header">
+<th>الدور</th>
+<th>الخط</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>العناوين</td>
+<td>Plus Jakarta Sans</td>
+</tr>
+<tr class="even">
+<td>النصوص</td>
+<td>DM Sans</td>
+</tr>
+<tr class="odd">
+<td>القوالب التحريرية</td>
+<td>Fraunces (serif)</td>
+</tr>
+<tr class="even">
+<td>الأكواد والأرقام</td>
+<td>JetBrains Mono</td>
+</tr>
+</tbody>
+</table>
+<h3 id="المسافات-والحواف">3.3 المسافات والحواف</h3>
+<ul>
+<li>شبكة مسافات من مضاعفات 4px (Tailwind: 1 = 4px).</li>
+<li>أنصاف أقطار: <code>rounded-lg</code> للأزرار والحقول، <code>rounded-xl</code> للبطاقات، <code>rounded-2xl</code> لبطاقات قالب Bento.</li>
+<li>ظلال خفيفة فقط: البطاقات تفصلها الحدود أكثر من الظل، حتى لا تبدو الواجهة ثقيلة.</li>
+</ul>
+<h3 id="المكونات-الأساسية">3.4 المكوّنات الأساسية</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>المكوّن</th>
+<th>الملف</th>
+<th>ملاحظات</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>شعار التطبيق</td>
+<td><code>src/components/BrandLogo.tsx</code></td>
+<td>رمز PG بخلفية داكنة، يعمل على الفاتح والداكن</td>
+</tr>
+<tr class="even">
+<td>وسم «قريبًا»</td>
+<td><code>src/components/ComingSoonBadge.tsx</code></td>
+<td>وسم موحّد لكل ميزة غير مكتملة</td>
+</tr>
+<tr class="odd">
+<td>هيكل لوحة التحكم</td>
+<td><code>src/components/DashboardLayout.tsx</code></td>
+<td>شريط جانبي ثابت على الشاشات الكبيرة، ودرج منسدل على الجوال</td>
+</tr>
+<tr class="even">
+<td>أزرار OAuth</td>
+<td><code>src/components/OAuthButtons.tsx</code></td>
+<td>زرّا Google وGitHub بنفس الشكل في الدخول والتسجيل والإعدادات</td>
+</tr>
+<tr class="odd">
+<td>عارض البورتفوليو</td>
+<td><code>src/components/PortfolioRenderer.tsx</code></td>
+<td>يرسم القوالب الأربعة من نفس بيانات البورتفوليو</td>
+</tr>
+<tr class="even">
+<td>الصور الآمنة</td>
+<td><code>src/components/SafeImage.tsx</code></td>
+<td>بديل تلقائي عند فشل تحميل أي صورة</td>
+</tr>
+<tr class="odd">
+<td>حماية المسارات</td>
+<td><code>src/components/ProtectedRoute.tsx</code></td>
+<td>يحوّل غير المسجّل إلى صفحة الدخول</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="التخطيط-والتجاوب">4. التخطيط والتجاوب</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>النطاق</th>
+<th>السلوك</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>حاسب (≥ 1024px)</td>
+<td>شريط جانبي ثابت بعرض 256px + محتوى، والمعاينة الحية في عمود مقسوم</td>
+</tr>
+<tr class="even">
+<td>تابلت (768–1023px)</td>
+<td>الشريط الجانبي يصبح درجًا منسدلًا، والبطاقات في عمودين</td>
+</tr>
+<tr class="odd">
+<td>جوال (&lt; 768px)</td>
+<td>عمود واحد، أزرار أكبر، وأشرطة تمرير أفقية للأقسام السريعة</td>
+</tr>
+</tbody>
+</table>
+<p>الأرقام في البطاقات تُعرض بخط ثابت العرض (<code>tabular-nums</code>) حتى لا ترتجف عند تغيّر القيمة.</p>
+<hr />
+<h2 id="العربية-والإنجليزية-i18n-وrtl">5. العربية والإنجليزية (i18n وRTL)</h2>
+<ul>
+<li>قاموس ترجمة واحد في <code>src/lib/</code> يقود كل نص في الواجهة؛ لا نص مكتوب مباشرة داخل المكوّنات.</li>
+<li>تبديل اللغة يغيّر <code>dir</code> على مستوى الصفحة، فتنقلب الشبكة والقوائم والأيقونات تلقائيًا.</li>
+<li>الخطوط تتغير مع اللغة لتبقى القراءة العربية مريحة.</li>
+<li>البورتفوليو المنشور يحمل اللغة التي اختارها المستخدم، ويمكن للزائر تبديلها.</li>
+<li>الميزة غير المكتملة في هذا الجانب: الترجمة الآلية إلى الفرنسية والألمانية والإسبانية والتركية والروسية. تظهر هذه الخيارات بوسم «قريبًا» ومعطّلة، بدل أن تُظهر ترجمة ناقصة؛ الإنجليزية والعربية تعملان بالكامل.</li>
+</ul>
+<hr />
+<h2 id="الوضع-الفاتح-والداكن">6. الوضع الفاتح والداكن</h2>
+<p>الوضع يُدار بكلاس <code>dark</code> على مستوى الجذر (<code>ThemeContext</code>)، وكل مكوّن يعرّف بديله الداكن صراحة. الاختيار يُحفظ ويُطبَّق قبل أول رسم للصفحة حتى لا تومض الشاشة بالأبيض. البورتفوليو المنشور له وضع مستقل يختاره صاحب البورتفوليو ولا يتأثر بجهاز الزائر.</p>
+<hr />
+<h2 id="الحركة-والتفاعل">7. الحركة والتفاعل</h2>
+<ul>
+<li>توهج يتبع مؤشر الماوس في الصفحة العامة للبورتفوليو، مبني بـ <code>motion</code>.</li>
+<li>ظهور تدريجي للأقسام عند التمرير، وحركات قصيرة (150–300ms) لا تعيق الاستخدام.</li>
+<li>احترام تفضيل المستخدم: عند تفعيل <code>prefers-reduced-motion</code> تُلغى كل الحركات في <code>src/index.css</code>.</li>
+<li>لا تعتمد أي معلومة أساسية على حركة أو تأثير بصري وحده.</li>
+</ul>
+<hr />
+<h2 id="إمكانية-الوصول">8. إمكانية الوصول</h2>
+<ul>
+<li>تباين النصوص يحقق الحد الأدنى في الوضعين الفاتح والداكن.</li>
+<li>كل عنصر تفاعلي له حالة <code>focus</code> ظاهرة، والأزرار المعطّلة تحمل <code>aria-disabled</code> ومؤشر <code>not-allowed</code>.</li>
+<li>الصور لها نص بديل، وأيقونات lucide تحمل تسميات عند استخدامها كأزرار.</li>
+<li>التخطيط يعمل بالكيبورد بالكامل، ولا توجد قائمة تعتمد على المرور بالماوس فقط.</li>
+</ul>
+<hr />
+<h2 id="لقطات-الشاشة">9. لقطات الشاشة</h2>
+<p>اللقطات التالية مأخوذة من النسخة المنشورة، وكلها ملفات فعلية داخل المستودع في <code>docs/03-ui-ux/screenshots/</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>الشاشة</th>
+<th>الملف</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>الصفحة الرئيسية (عربية)</td>
+<td><code>screenshots/01-landing-ar.png</code></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>قسم الخطط (عربية)</td>
+<td><code>screenshots/02-plans-ar.png</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>الصفحة الرئيسية (إنجليزية)</td>
+<td><code>screenshots/03-landing-en.png</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>لوحة التحكم — نظرة عامة</td>
+<td><code>screenshots/04-dashboard-overview.png</code></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>استوديو التوليد</td>
+<td><code>screenshots/05-generate-studio.png</code></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>القوالب</td>
+<td><code>screenshots/06-templates.png</code></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>التخصيص والمعاينة</td>
+<td><code>screenshots/07-customize.png</code></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>مساعد الكتابة الذكي</td>
+<td><code>screenshots/08-ai-assistant.png</code></td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>استيراد GitHub</td>
+<td><code>screenshots/09-github-import.png</code></td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>محرر الملف الشخصي</td>
+<td><code>screenshots/10-profile-editor.png</code></td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>إدارة المهارات</td>
+<td><code>screenshots/11-skills.png</code></td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>إدارة المشاريع</td>
+<td><code>screenshots/12-projects.png</code></td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>البورتفوليو المنشور</td>
+<td><code>screenshots/13-public-portfolio.png</code></td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>صفحة السيرة الذاتية</td>
+<td><code>screenshots/14-cv-page.png</code></td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>نسخة الطباعة (A4)</td>
+<td><code>screenshots/15-print-view.png</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="الصفحة-الرئيسية">9.1 الصفحة الرئيسية</h3>
+<figure>
+<img src="screenshots/01-landing-ar.png" alt="" /><figcaption>الصفحة الرئيسية بالعربية</figcaption>
+</figure>
+<p>الوعد الأساسي في سطر واحد، ثم أربع ركائز (المصادقة، التوليد، التجربة البصرية، نموذج الوصول)، ثم شرح المسار في ثلاث خطوات، فالقوالب، فالخطط، ثم دعوة للبدء.</p>
+<figure>
+<img src="screenshots/03-landing-en.png" alt="" /><figcaption>الصفحة الرئيسية بالإنجليزية</figcaption>
+</figure>
+<p>نفس الشاشة بالإنجليزية: التخطيط ينقلب كاملًا، والأيقونات والمسافات تتجه من اليسار إلى اليمين.</p>
+<h3 id="لوحة-التحكم">9.2 لوحة التحكم</h3>
+<figure>
+<img src="screenshots/04-dashboard-overview.png" alt="" /><figcaption>لوحة التحكم</figcaption>
+</figure>
+<p>أربع بطاقات إحصائية (المشاريع، المهارات، المشاهدات، حالة النشر)، ثم رابط البورتفوليو المنشور مع أزرار النسخ والفتح، ثم قائمة “جاهزية البورتفوليو” التي تعلّم المستخدم ما ينقصه، ثم اختصارات لكل محرر.</p>
+<h3 id="استوديو-التوليد">9.3 استوديو التوليد</h3>
+<figure>
+<img src="screenshots/05-generate-studio.png" alt="" /><figcaption>استوديو التوليد</figcaption>
+</figure>
+<p>الصورة والسيرة الذاتية وإعدادات التوليد في شاشة واحدة، مع بطاقات الشهادات المكتشفة من الملف، ومعاينة حية واسعة، ومحادثة مساعدة في العمود الآخر.</p>
+<h3 id="القوالب-والتخصيص">9.4 القوالب والتخصيص</h3>
+<figure>
+<img src="screenshots/06-templates.png" alt="" /><figcaption>القوالب</figcaption>
+</figure>
+<p>أربعة قوالب بمعاينة مصغّرة حقيقية لكل قالب (لا صور ثابتة)، والقالب النشط عليه علامة “محدد”.</p>
+<figure>
+<img src="screenshots/07-customize.png" alt="" /><figcaption>التخصيص</figcaption>
+</figure>
+<p>اللون الأساسي، الوضع، الخطوط، الكثافة، وإظهار أو إخفاء الأقسام — كلها على يسار المعاينة الحية.</p>
+<h3 id="المساعد-الذكي">9.5 المساعد الذكي</h3>
+<figure>
+<img src="screenshots/08-ai-assistant.png" alt="" /><figcaption>المساعد الذكي</figcaption>
+</figure>
+<p>خمس مهام في شريط واحد (نبذة، وصف مشروع، خبرة، اقتراح مهارات، SEO)، والنتيجة في محرر قابل للتعديل قبل حفظها في الملف الشخصي.</p>
+<h3 id="البورتفوليو-المنشور-والسيرة-الذاتية">9.6 البورتفوليو المنشور والسيرة الذاتية</h3>
+<figure>
+<img src="screenshots/13-public-portfolio.png" alt="" /><figcaption>البورتفوليو المنشور</figcaption>
+</figure>
+<p>صفحة عامة على رابط ثابت، بأقسام واضحة (نبذة، مهارات، شهادات، مشاريع، تعليم، تواصل) وأزرار تواصل مباشرة.</p>
+<figure>
+<img src="screenshots/14-cv-page.png" alt="" /><figcaption>صفحة السيرة الذاتية</figcaption>
+</figure>
+<p>نسخة سيرة ذاتية من نفس البيانات، منسقة للقراءة والطباعة، مع زر تحميل PDF.</p>
+<figure>
+<img src="screenshots/15-print-view.png" alt="" /><figcaption>نسخة الطباعة</figcaption>
+</figure>
+<p>نسخة طباعة مضبوطة على A4، مع تعليمات “Save as PDF” وتحويل اللغة داخل الصفحة.</p>
+<h3 id="الخطط-وحالة-قريبا">9.7 الخطط وحالة «قريبًا»</h3>
+<figure>
+<img src="screenshots/02-plans-ar.png" alt="" /><figcaption>الخطط</figcaption>
+</figure>
+<p>الخطة المجانية متاحة الآن وزرها يعمل، وخطة Pro معروضة بالسعر والمميزات مع وسم «قريبًا» وزر معطّل حقيقي. لا توجد أي بوابة دفع في المشروع.</p>
+<hr />
+<h2 id="خريطة-ملفات-الواجهة">10. خريطة ملفات الواجهة</h2>
+<pre><code>src/
+├── pages/        20 صفحة (عامة + لوحة تحكم)
+├── components/   7 مكوّنات مشتركة
+├── context/      Auth وTheme وLanguage
+├── lib/          طبقة الـ API، قاموس الترجمة، ضغط الصور
+├── assets/       الصور المستخدمة في الصفحات
+├── App.tsx       كل المسارات
+└── index.css     نظام التصميم (الخطوط، الحركة، الحالات العامة)</code></pre>
+<hr />
+<h2 id="ملخص-قرارات-التصميم">11. ملخص قرارات التصميم</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>القرار</th>
+<th>السبب</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>تنفيذ التصميم في الكود مباشرة بلا Figma</td>
+<td>سرعة الوصول إلى نتيجة قابلة للنشر، والتصميم كان يُراجع على الشاشة الحقيقية</td>
+</tr>
+<tr class="even">
+<td>أزرق واحد أساسي مع رمادي محايد</td>
+<td>يخدم الطابع التقني، ويسمح للون المستخدم بالسيطرة في البورتفوليو</td>
+</tr>
+<tr class="odd">
+<td>معاينة حية مقسومة بدل صفحة معاينة منفصلة</td>
+<td>تقليل خطوة “احفظ ثم افحص” إلى صفر</td>
+</tr>
+<tr class="even">
+<td>عربي أولًا بدل تعريب لاحق</td>
+<td>يمنع انقلاب التخطيط والأيقونات في النسخة العربية</td>
+</tr>
+<tr class="odd">
+<td>وسم «قريبًا» بدل إخفاء الميزات الناقصة</td>
+<td>يوضح خريطة المنتج دون أن يوهم المستخدم بزرار يعمل</td>
+</tr>
+</tbody>
+</table>
+</body></html>

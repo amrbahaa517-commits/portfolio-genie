@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>سياسة الخصوصية — PortfolioGenie</title>
+<style>
+  :root { --ink:#0f172a; --muted:#5b6472; --line:#e5e7eb; --brand:#2563eb; --bg:#ffffff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#f7f8fa; color:var(--ink);
+    font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Sans Arabic", Arial, sans-serif;
+    line-height:1.85; font-size:16px; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 28px 20px 64px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+  .brand { font-weight:700; font-size:18px; letter-spacing:.2px; }
+  .brand span { color: var(--brand); }
+  .back { font-size:14px; color:var(--brand); text-decoration:none; }
+  .card { background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:34px 30px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  .meta { color:var(--muted); font-size:13px; margin:0 0 26px; }
+  h2 { font-size:18px; margin:30px 0 8px; }
+  p, li { color:#1f2937; }
+  ul { padding-inline-start: 22px; margin:8px 0; }
+  li { margin:4px 0; }
+  .note { background:#f1f5ff; border:1px solid #dbe4ff; border-radius:10px; padding:14px 16px; font-size:15px; }
+  a { color: var(--brand); }
+  hr.sep { border:0; border-top:1px solid var(--line); margin:44px 0 30px; }
+  .en { direction:ltr; text-align:left; font-family: "Segoe UI", Arial, sans-serif; }
+  .en h1 { font-size:24px; }
+  footer { color:var(--muted); font-size:13px; text-align:center; margin-top:26px; }
+  @media (max-width:600px){ .card{padding:22px 16px;} h1{font-size:22px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">Portfolio<span>Genie</span></div>
+    <a class="back" href="/">العودة إلى الموقع</a>
+  </div>
+
+  <div class="card">
+    <h1>سياسة الخصوصية</h1>
+    <p class="meta">آخر تحديث: 15 ديسمبر 2026</p>
+
+    <p>توضّح هذه الصفحة ما يجمعه موقع PortfolioGenie من بيانات، وكيف يستخدمها، ومع مَن يشاركها، وكيف يمكنك حذفها. باستخدامك الموقع فإنك توافق على ما هو موضح هنا.</p>
+
+    <h2>١. البيانات التي نجمعها</h2>
+    <ul>
+      <li><strong>بيانات الحساب:</strong> الاسم والبريد الإلكتروني وصورة الحساب التي تصل إلينا عند التسجيل بحساب Google أو GitHub. وفي حال التسجيل بالبريد الإلكتروني نحفظ البريد وكلمة المرور مشفّرة (Hash) ولا نستطيع قراءتها.</li>
+      <li><strong>محتوى تُدخله بنفسك:</strong> السيرة الذاتية (PDF)، الصور، البيانات الشخصية، الخبرات، التعليم، المهارات، الشهادات، المشاريع، وأي نص تكتبه في محرّر الملف.</li>
+      <li><strong>رسائل المساعد الذكي:</strong> النصوص التي ترسلها إلى المساعد داخل الموقع.</li>
+      <li><strong>GitHub:</strong> عند ربط حسابك نقرأ اسم المستخدم والمستودعات العامة التي تختار استيرادها.</li>
+      <li><strong>بيانات تقنية:</strong> سجلات أساسية عن الطلبات (مثل عنوان IP ونوع المتصفح) تُنشئها منصة الاستضافة لتشغيل الموقع وحمايته.</li>
+    </ul>
+
+    <h2>٢. كيف نستخدم البيانات</h2>
+    <ul>
+      <li>إنشاء بورتفوليو وسيرة ذاتية من بياناتك، ونشر البورتفوليو على الرابط الذي تختاره.</li>
+      <li>تشغيل المساعد الذكي لتوليد النصوص وتعديلها. لهذا الغرض يُرسل النص إلى واجهة Google Gemini API.</li>
+      <li>تسجيل الدخول وحماية حسابك.</li>
+      <li>تشغيل الموقع وإصلاح الأعطال.</li>
+    </ul>
+    <p>لا نبيع بياناتك، ولا نستخدمها في الإعلانات، ولا نشاركها مع أطراف أخرى إلا كما هو مذكور في البند ٤.</p>
+
+    <h2>٣. أين تُحفظ البيانات</h2>
+    <p>تُحفظ بيانات الحساب والبورتفوليو في قاعدة بيانات MongoDB Atlas، ويُستضاف الموقع نفسه على منصة Vercel. الصور التي ترفعها تُحفظ مع بيانات حسابك في قاعدة البيانات.</p>
+
+    <h2>٤. الأطراف التي تعالج البيانات</h2>
+    <ul>
+      <li><strong>Google</strong> (تسجيل الدخول، وواجهة Gemini API لتوليد النصوص).</li>
+      <li><strong>GitHub</strong> (تسجيل الدخول واستيراد المستودعات، إن اخترت ذلك).</li>
+      <li><strong>MongoDB Atlas</strong> (استضافة قاعدة البيانات).</li>
+      <li><strong>Vercel</strong> (استضافة الموقع وتشغيل الخدمة).</li>
+    </ul>
+
+    <h2>٥. ملفات تعريف الارتباط (Cookies)</h2>
+    <p>نستخدم ملف تعريف ارتباط واحدًا ضروريًا لتسجيل الدخول (جلسة مستخدم). لا نستخدم ملفات إعلانات أو تتبّع لأطراف ثالثة.</p>
+
+    <h2>٦. الصفحات العامة</h2>
+    <p>البورتفوليو الذي تنشره يكون متاحًا لأي شخص يملك رابطه، ويشمل ما تختار إظهاره من بيانات. لا تنشر بيانات لا ترغب في ظهورها للعامة.</p>
+
+    <h2>٧. مدة الاحتفاظ وحذف البيانات</h2>
+    <p>نحتفظ ببياناتك ما دام حسابك قائمًا. يمكنك حذف المشاريع والبورتفوليو من لوحة التحكم في أي وقت، ويمكنك طلب حذف الحساب وكل بياناته بمراسلتنا على البريد أدناه، وننفّذ الطلب خلال ٣٠ يومًا.</p>
+
+    <h2>٨. الأمان</h2>
+    <p>يُقدَّم الموقع عبر اتصال مشفّر (HTTPS)، وكلمات المرور محفوظة بصيغة مشفّرة. لا توجد وسيلة نقل أو تخزين آمنة بنسبة ١٠٠٪، لكننا نتخذ إجراءات معقولة لحماية بياناتك.</p>
+
+    <h2>٩. الأطفال</h2>
+    <p>الموقع غير موجّه لمن هم دون ١٦ عامًا، ولا نجمع بياناتهم عن قصد.</p>
+
+    <h2>١٠. حقوقك</h2>
+    <p>يمكنك الاطلاع على بياناتك وتصحيحها من داخل الموقع، وطلب نسخة منها أو حذفها أو الاعتراض على معالجتها بمراسلتنا.</p>
+
+    <h2>١١. تعديلات السياسة</h2>
+    <p>قد نحدّث هذه السياسة عند تغيّر الخدمة، ويظهر تاريخ آخر تحديث أعلى الصفحة. استمرار استخدامك بعد التحديث يعني موافقتك على النسخة الجديدة.</p>
+
+    <h2>١٢. التواصل</h2>
+    <p class="note">لأي سؤال عن الخصوصية أو لطلب حذف بياناتك: <a href="mailto:amrbahaa517@gmail.com">amrbahaa517@gmail.com</a></p>
+  </div>
+
+  <hr class="sep" />
+
+  <div class="card en">
+    <h1>Privacy Policy</h1>
+    <p class="meta">Last updated: December 15, 2026</p>
+    <p>This page explains what PortfolioGenie collects, how it is used, who processes it, and how you can have it deleted. By using the site you agree to this policy.</p>
+
+    <h2>1. Data we collect</h2>
+    <ul>
+      <li><strong>Account data:</strong> name, email address and profile picture received when you sign in with Google or GitHub. If you sign up with email, we store the email and a hashed password that we cannot read.</li>
+      <li><strong>Content you enter:</strong> your CV (PDF), images, personal details, experience, education, skills, certificates, projects and any text you write in the editor.</li>
+      <li><strong>AI assistant messages:</strong> the text you send to the assistant inside the app.</li>
+      <li><strong>GitHub:</strong> when you connect it, we read your username and the public repositories you choose to import.</li>
+      <li><strong>Technical data:</strong> basic request logs (such as IP address and browser type) produced by the hosting platform to run and protect the site.</li>
+    </ul>
+
+    <h2>2. How we use it</h2>
+    <ul>
+      <li>To build your portfolio and CV and publish the portfolio at the link you choose.</li>
+      <li>To run the AI assistant. For that purpose the text is sent to the Google Gemini API.</li>
+      <li>To sign you in and protect your account.</li>
+      <li>To operate the site and fix faults.</li>
+    </ul>
+    <p>We do not sell your data, do not use it for advertising, and do not share it except as described in section 4.</p>
+
+    <h2>3. Where data is stored</h2>
+    <p>Account and portfolio data is stored in a MongoDB Atlas database and the site is hosted on Vercel. Images you upload are stored with your account data in the database.</p>
+
+    <h2>4. Processors</h2>
+    <ul>
+      <li><strong>Google</strong> (sign-in and the Gemini API for text generation).</li>
+      <li><strong>GitHub</strong> (sign-in and repository import, if you choose it).</li>
+      <li><strong>MongoDB Atlas</strong> (database hosting).</li>
+      <li><strong>Vercel</strong> (site hosting and delivery).</li>
+    </ul>
+
+    <h2>5. Cookies</h2>
+    <p>We use a single essential cookie for your sign-in session. We use no advertising or third-party tracking cookies.</p>
+
+    <h2>6. Public pages</h2>
+    <p>A portfolio you publish is visible to anyone with its link and includes whatever you chose to show. Do not publish data you do not want public.</p>
+
+    <h2>7. Retention and deletion</h2>
+    <p>We keep your data while your account exists. You can delete projects and portfolios from the dashboard at any time, and you can ask us to delete your account and all its data by email; we act on the request within 30 days.</p>
+
+    <h2>8. Security</h2>
+    <p>The site is served over HTTPS and passwords are stored hashed. No transmission or storage is 100% secure, but we take reasonable steps to protect your data.</p>
+
+    <h2>9. Children</h2>
+    <p>The site is not intended for anyone under 16, and we do not knowingly collect their data.</p>
+
+    <h2>10. Your rights</h2>
+    <p>You can view and correct your data inside the app, and ask for a copy, its deletion, or object to processing by emailing us.</p>
+
+    <h2>11. Changes</h2>
+    <p>We may update this policy as the service changes; the date at the top shows the latest version. Continued use after an update means you accept the new version.</p>
+
+    <h2>12. Contact</h2>
+    <p class="note">Privacy questions or deletion requests: <a href="mailto:amrbahaa517@gmail.com">amrbahaa517@gmail.com</a></p>
+  </div>
+
+  <footer>PortfolioGenie · <a href="/legal/terms">شروط الاستخدام / Terms of Service</a></footer>
+</div>
+</body>
+</html>

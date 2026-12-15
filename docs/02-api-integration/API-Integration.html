@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>PortfolioGenie — API</title>
+<link rel="stylesheet" href="../assets/print.css">
+<style>
+  h1 { font-size: 21pt; margin-bottom: 6px; border-bottom: 4px solid #2563eb; padding-bottom: 10px; }
+  h2 { page-break-after: avoid; }
+  h3 { page-break-after: avoid; }
+  table, pre, img { page-break-inside: avoid; }
+  img { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; margin: 6px 0 10px; }
+  hr { border: 0; border-top: 1px solid #e2e8f0; margin: 14px 0; }
+  blockquote { border-right: 4px solid #cbd5e1; margin: 0 0 10px; padding: 4px 12px; color: #475569; }
+  a { color: #1d4ed8; text-decoration: none; }
+</style>
+</head>
+<body>
+<h1 id="توثيق-تكامل-الـ-apis-في-portfoliogenie">توثيق تكامل الـ APIs في PortfolioGenie</h1>
+<p><strong>المشروع:</strong> PortfolioGenie — منصة بناء بورتفوليو للمطورين <strong>المسار:</strong> React Front-End — مبادرة رواد مصر الرقمية (DEPI) <strong>التطبيق المباشر:</strong> <a href="https://portfolio-genie-app.vercel.app" class="uri">https://portfolio-genie-app.vercel.app</a> <strong>المستودع:</strong> <a href="https://github.com/amrbahaa517-commits/portfolio-genie" class="uri">https://github.com/amrbahaa517-commits/portfolio-genie</a></p>
+<hr />
+<h2 id="نظرة-عامة">1. نظرة عامة</h2>
+<p>الواجهة (React) والخلفية (Express) في تطبيق واحد. الواجهة لا تتصل بأي خدمة خارجية مباشرة: كل الطلبات تمر على الـ API الداخلي تحت <code>/api/*</code>، وهو الذي يتولى بدوره الاتصال بـ Google وGitHub وGemini وMongoDB. السبب أن مفاتيح الخدمات وأسرارها تبقى على الخادم ولا تظهر في أي كود يصل إلى المتصفح.</p>
+<pre><code>React (src/lib/api.ts)  ──fetch /api/*──►  Express (server/routes/*)  ──►  MongoDB
+                                                    │
+                                                    ├──► Google OAuth 2.0
+                                                    ├──► GitHub OAuth + GitHub REST API
+                                                    └──► Gemini (@google/genai)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>النوع</th>
+<th>العدد</th>
+<th>المسار في الكود</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>مسارات API داخلية</td>
+<td>42 مسارًا</td>
+<td><code>server/routes/*.ts</code> و<code>server.ts</code></td>
+</tr>
+<tr class="even">
+<td>مسارا رجوع OAuth</td>
+<td>2</td>
+<td><code>server/routes/authRoutes.ts</code></td>
+</tr>
+<tr class="odd">
+<td>تكاملات خارجية</td>
+<td>4</td>
+<td>Google OAuth، GitHub OAuth، GitHub REST، Gemini</td>
+</tr>
+<tr class="even">
+<td>قاعدة البيانات</td>
+<td>MongoDB</td>
+<td><code>server/db/</code> و<code>server/models/</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="طبقة-الاتصال-في-الواجهة">2. طبقة الاتصال في الواجهة</h2>
+<p>كل نداء يمر بدالة واحدة في <code>src/lib/api.ts</code>:</p>
+<ul>
+<li>تضيف رأس <code>Authorization: Bearer &lt;token&gt;</code> إن وُجد رمز جلسة محفوظ، والكوكي <code>HttpOnly</code> تحمل الجلسة في كل الأحوال.</li>
+<li>تضبط <code>Content-Type: application/json</code> تلقائيًا عند وجود جسم للطلب.</li>
+<li>تحوّل أخطاء الخادم الخام (صفحات HTML أو JSON غير مفهوم) إلى رسالة عربية/إنجليزية مفهومة للمستخدم.</li>
+<li>عند استجابة <code>401</code> تستدعي معالج انتهاء الجلسة فيسجّل المستخدم الخروج ويعود إلى صفحة الدخول.</li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true"></a>export async <span class="kw">function</span> <span class="fu">apiRequest</span><span class="op">&lt;</span>T<span class="op">&gt;</span>(path<span class="op">:</span> <span class="dt">string</span><span class="op">,</span> options<span class="op">:</span> RequestInit <span class="op">=</span> {})<span class="op">:</span> <span class="bu">Promise</span><span class="op">&lt;</span>T<span class="op">&gt;</span> {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true"></a>  const headers <span class="op">=</span> <span class="kw">new</span> <span class="fu">Headers</span>(options<span class="op">.</span><span class="at">headers</span>)<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true"></a>  <span class="fu">if</span> (options<span class="op">.</span><span class="at">body</span> <span class="op">&amp;&amp;</span> <span class="op">!</span>headers<span class="op">.</span><span class="fu">has</span>(<span class="st">&#39;Content-Type&#39;</span>)) headers<span class="op">.</span><span class="fu">set</span>(<span class="st">&#39;Content-Type&#39;</span><span class="op">,</span> <span class="st">&#39;application/json&#39;</span>)<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true"></a>  <span class="fu">if</span> (memoryToken <span class="op">&amp;&amp;</span> <span class="op">!</span>headers<span class="op">.</span><span class="fu">has</span>(<span class="st">&#39;Authorization&#39;</span>)) headers<span class="op">.</span><span class="fu">set</span>(<span class="st">&#39;Authorization&#39;</span><span class="op">,</span> <span class="vs">`Bearer </span><span class="sc">${</span>memoryToken<span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true"></a>  const response <span class="op">=</span> await <span class="fu">fetch</span>(path<span class="op">,</span> { <span class="op">...</span>options<span class="op">,</span> headers })<span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true"></a>  <span class="co">// ... تحويل الأخطاء إلى رسالة مفهومة ورمي ApiError</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true"></a>}</span></code></pre></div>
+<hr />
+<h2 id="المصادقة-auth">3. المصادقة (Auth)</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الطريقة</th>
+<th>المسار</th>
+<th>الحماية</th>
+<th>الوظيفة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GET</td>
+<td><code>/api/auth/providers-status</code></td>
+<td>عام</td>
+<td>يخبر الواجهة أي مزوّد دخول مُهيّأ على الخادم</td>
+</tr>
+<tr class="even">
+<td>POST</td>
+<td><code>/api/auth/register</code></td>
+<td>عام</td>
+<td>إنشاء حساب بالبريد وكلمة المرور</td>
+</tr>
+<tr class="odd">
+<td>POST</td>
+<td><code>/api/auth/login</code></td>
+<td>عام</td>
+<td>تسجيل الدخول</td>
+</tr>
+<tr class="even">
+<td>GET</td>
+<td><code>/api/auth/me</code></td>
+<td>جلسة</td>
+<td>بيانات المستخدم الحالي</td>
+</tr>
+<tr class="odd">
+<td>POST</td>
+<td><code>/api/auth/logout</code></td>
+<td>عام</td>
+<td>إنهاء الجلسة ومسح الكوكي</td>
+</tr>
+<tr class="even">
+<td>PATCH</td>
+<td><code>/api/auth/password</code></td>
+<td>جلسة</td>
+<td>تغيير كلمة المرور</td>
+</tr>
+<tr class="odd">
+<td>DELETE</td>
+<td><code>/api/auth/provider/:provider</code></td>
+<td>جلسة</td>
+<td>فصل Google أو GitHub عن الحساب</td>
+</tr>
+<tr class="even">
+<td>DELETE</td>
+<td><code>/api/auth/account</code></td>
+<td>جلسة</td>
+<td>حذف الحساب وبياناته</td>
+</tr>
+<tr class="odd">
+<td>GET</td>
+<td><code>/api/auth/google/url</code></td>
+<td>عام / جلسة</td>
+<td>يرجّع رابط تفويض Google (<code>mode=login</code> أو <code>mode=link</code>)</td>
+</tr>
+<tr class="even">
+<td>GET</td>
+<td><code>/api/auth/github/url</code></td>
+<td>عام / جلسة</td>
+<td>يرجّع رابط تفويض GitHub (<code>mode=login</code> أو <code>link</code> أو <code>repos</code>)</td>
+</tr>
+<tr class="odd">
+<td>GET</td>
+<td><code>/auth/google/callback</code></td>
+<td>—</td>
+<td>مسار رجوع Google</td>
+</tr>
+<tr class="even">
+<td>GET</td>
+<td><code>/auth/github/callback</code></td>
+<td>—</td>
+<td>مسار رجوع GitHub</td>
+</tr>
+</tbody>
+</table>
+<p>مثال — تسجيل حساب:</p>
+<pre class="http"><code>POST /api/auth/register
+Content-Type: application/json
+
+{ &quot;email&quot;: &quot;user@example.com&quot;, &quot;password&quot;: &quot;••••••••&quot;, &quot;fullName&quot;: &quot;Amr Bahaa&quot; }</code></pre>
+<div class="sourceCode" id="cb4"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true"></a><span class="fu">{</span> <span class="dt">&quot;token&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;jwt&gt;&quot;</span><span class="fu">,</span> <span class="dt">&quot;user&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span><span class="fu">,</span> <span class="dt">&quot;email&quot;</span><span class="fu">:</span> <span class="st">&quot;user@example.com&quot;</span><span class="fu">,</span> <span class="dt">&quot;fullName&quot;</span><span class="fu">:</span> <span class="st">&quot;Amr Bahaa&quot;</span><span class="fu">,</span> <span class="dt">&quot;authProviders&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;email&quot;</span><span class="ot">]</span> <span class="fu">}</span> <span class="fu">}</span></span></code></pre></div>
+<p>الجلسة تُعاد مرتين: رمز JWT في جسم الاستجابة (لطلبات الـ API)، وكوكي <code>HttpOnly; Secure; SameSite=None</code> للمتصفح. كلمة المرور تُخزَّن كهرومنة بـ bcrypt ولا تُعاد في أي استجابة.</p>
+<hr />
+<h2 id="تكامل-google-oauth-2.0">4. تكامل Google OAuth 2.0</h2>
+<p><strong>الغرض:</strong> تسجيل الدخول بحساب Google، أو ربط Google بحساب قائم من الإعدادات.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>البند</th>
+<th>القيمة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>نقطة التفويض</td>
+<td><code>https://accounts.google.com/o/oauth2/v2/auth</code></td>
+</tr>
+<tr class="even">
+<td>الصلاحيات (scope)</td>
+<td><code>openid email profile</code></td>
+</tr>
+<tr class="odd">
+<td>معاملات إضافية</td>
+<td><code>response_type=code</code>، <code>prompt=select_account</code>، <code>state</code></td>
+</tr>
+<tr class="even">
+<td>مسار الرجوع</td>
+<td><code>&lt;APP_URL&gt;/auth/google/callback</code></td>
+</tr>
+<tr class="odd">
+<td>تبادل الرمز</td>
+<td><code>POST https://oauth2.googleapis.com/token</code> (<code>grant_type=authorization_code</code>)</td>
+</tr>
+<tr class="even">
+<td>قراءة البيانات</td>
+<td><code>https://openidconnect.googleapis.com/v1/userinfo</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>آلية الأمان:</strong> قبل التحويل يولّد الخادم <code>state</code> عشوائيًا ويربطه بـ nonce يُخزَّن في كوكي <code>HttpOnly</code> محدودة بمسار الرجوع. عند العودة يقارن الخادم القيمتين بـ <code>timingSafeEqual</code>، ويرفض أي طلب لا يطابق. بعد التحقق:</p>
+<ol type="1">
+<li>يوجد مستخدم مرتبط بمعرّف Google ⟶ تسجيل دخول مباشر.</li>
+<li>لا يوجد، والبريد موثّق ويطابق حسابًا قائمًا ⟶ ربط تلقائي.</li>
+<li>البريد يطابق حسابًا غير موثّق ⟶ يُرفض الربط التلقائي ويُطلب من المستخدم الدخول بطرقته الأصلية ثم الربط من الإعدادات.</li>
+<li>لا يوجد تطابق ⟶ إنشاء مستخدم جديد مع ملف شخصي ومساحة بورتفوليو.</li>
+</ol>
+<hr />
+<h2 id="تكامل-github">5. تكامل GitHub</h2>
+<h3 id="الدخول-بحساب-github">5.1 الدخول بحساب GitHub</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>البند</th>
+<th>القيمة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>نقطة التفويض</td>
+<td><code>https://github.com/login/oauth/authorize</code></td>
+</tr>
+<tr class="even">
+<td>الصلاحيات</td>
+<td><code>read:user user:email</code> (دخول) · <code>read:user public_repo</code> (استيراد المستودعات)</td>
+</tr>
+<tr class="odd">
+<td>مسار الرجوع</td>
+<td><code>&lt;APP_URL&gt;/auth/github/callback</code></td>
+</tr>
+<tr class="even">
+<td>تبادل الرمز</td>
+<td><code>POST https://github.com/login/oauth/access_token</code></td>
+</tr>
+<tr class="odd">
+<td>قراءة المستخدم</td>
+<td><code>https://api.github.com/user</code> و<code>/user/emails</code></td>
+</tr>
+</tbody>
+</table>
+<p>الوضع <code>mode=repos</code> يسمح لحساب مسجَّل بالبريد أو Google أن يمنح التطبيق وصولًا للقراءة إلى مستودعاته العامة دون تغيير طريقة دخوله.</p>
+<h3 id="استيراد-المستودعات-github-rest-api">5.2 استيراد المستودعات (GitHub REST API)</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الطريقة</th>
+<th>المسار</th>
+<th>الوظيفة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GET</td>
+<td><code>/api/github/status</code></td>
+<td>هل الحساب مرتبط بـ GitHub؟ وما اسم المستخدم؟</td>
+</tr>
+<tr class="even">
+<td>GET</td>
+<td><code>/api/github/repos?username=&lt;login&gt;</code></td>
+<td>جلب مستودعات مستخدم عام (أو الحساب المرتبط)</td>
+</tr>
+<tr class="odd">
+<td>POST</td>
+<td><code>/api/github/import</code></td>
+<td>تحويل مستودع مختار إلى مشروع في البورتفوليو</td>
+</tr>
+<tr class="even">
+<td>POST</td>
+<td><code>/api/github/disconnect</code></td>
+<td>فصل تكامل GitHub</td>
+</tr>
+</tbody>
+</table>
+<pre class="http"><code>GET https://api.github.com/users/&lt;username&gt;/repos?type=owner&amp;sort=updated&amp;per_page=30
+Accept: application/vnd.github+json
+User-Agent: PortfolioGenie-App</code></pre>
+<p>اسم المستخدم يُتحقق منه على الخادم بتعبير نمطي (<code>^[a-zA-Z0-9-]{1,39}$</code>) قبل بناء الرابط. كل مستودع يُحوَّل إلى مشروع بالحقول: الاسم عنوانًا، والوصف نصًا، واللغة والتقنيات، ورابط المستودع، ورابط الصفحة إن وُجد، وعدد النجوم، مع <code>source: "github"</code> و<code>githubRepoId</code> لمنع التكرار.</p>
+<hr />
+<h2 id="تكامل-gemini-المساعد-الذكي">6. تكامل Gemini (المساعد الذكي)</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>البند</th>
+<th>القيمة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>المكتبة</td>
+<td><code>@google/genai</code> (Google Gen AI SDK)</td>
+</tr>
+<tr class="even">
+<td>مكان الاستدعاء</td>
+<td>الخادم فقط — <code>server/routes/aiRoutes.ts</code></td>
+</tr>
+<tr class="odd">
+<td>النموذج الأساسي</td>
+<td><code>gemini-3.5-flash</code></td>
+</tr>
+<tr class="even">
+<td>نماذج احتياطية</td>
+<td><code>gemini-3.8-flash</code> ← <code>gemini-3.5-flash-lite</code> ← <code>gemini-3.1-flash-lite</code></td>
+</tr>
+<tr class="odd">
+<td>المفتاح</td>
+<td><code>GEMINI_API_KEY</code> في متغيرات بيئة الخادم</td>
+</tr>
+<tr class="even">
+<td>المخرجات</td>
+<td>نص، أو JSON منظم عبر <code>responseSchema</code> عند الحاجة</td>
+</tr>
+</tbody>
+</table>
+<p><strong>التعامل مع الأعطال:</strong> إذا ردّ النموذج بـ <code>429</code> (تجاوز الحد) أو <code>503</code> (ضغط على الخدمة) يعيد الخادم المحاولة مرتين بفاصل قصير، ثم ينتقل تلقائيًا إلى النموذج الاحتياطي التالي. وإذا لم يكن المفتاح مضبوطًا يرجّع الخادم <code>503</code> مع <code>missingKey: true</code> ويظل باقي التطبيق عاملًا بالكامل.</p>
+<h3 id="نقاط-النهاية">6.1 نقاط النهاية</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الطريقة</th>
+<th>المسار</th>
+<th>الحماية</th>
+<th>الوظيفة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>POST</td>
+<td><code>/api/ai/generate</code></td>
+<td>جلسة</td>
+<td>كتابة/تحسين نص واحد حسب المهمة المطلوبة</td>
+</tr>
+<tr class="even">
+<td>POST</td>
+<td><code>/api/ai/generate-portfolio</code></td>
+<td>جلسة</td>
+<td>توليد بورتفوليو كامل من السيرة الذاتية المرفوعة</td>
+</tr>
+<tr class="odd">
+<td>POST</td>
+<td><code>/api/ai/portfolio-chat</code></td>
+<td>جلسة</td>
+<td>محادثة تعدّل بيانات البورتفوليو مباشرة</td>
+</tr>
+<tr class="even">
+<td>POST</td>
+<td><code>/api/translate</code></td>
+<td>عام</td>
+<td>ترجمة نصوص البورتفوليو لزائر الصفحة العامة</td>
+</tr>
+</tbody>
+</table>
+<p>المهام المدعومة في <code>/api/ai/generate</code> عبر الحقل <code>task</code>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>القيمة</th>
+<th>ما تُنتجه</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>about_me</code></td>
+<td>نبذة شخصية من 90–140 كلمة بنبرة مختارة</td>
+</tr>
+<tr class="even">
+<td><code>improve_project</code></td>
+<td>إعادة كتابة وصف مشروع بشكل أوضح وأقوى</td>
+</tr>
+<tr class="odd">
+<td><code>rewrite_experience</code></td>
+<td>صياغة خبرة عملية بإنجازات قابلة للقياس</td>
+</tr>
+<tr class="even">
+<td><code>suggest_skills</code></td>
+<td>اقتراح مهارات مبنية على المشاريع والخبرات</td>
+</tr>
+<tr class="odd">
+<td><code>seo_metadata</code></td>
+<td>عنوان ووصف وكلمات مفتاحية لبيانات SEO</td>
+</tr>
+</tbody>
+</table>
+<pre class="http"><code>POST /api/ai/generate
+Authorization: Bearer &lt;jwt&gt;
+Content-Type: application/json
+
+{ &quot;task&quot;: &quot;about_me&quot;, &quot;input&quot;: { &quot;tone&quot;: &quot;confident and concise&quot;, &quot;targetRole&quot;: &quot;Front-End Developer&quot; } }</code></pre>
+<p><strong>بيانات السياق:</strong> الخادم لا يعتمد على ما يرسله المتصفح وحده؛ يقرأ الملف الشخصي والمهارات والمشاريع من قاعدة البيانات ويبني منها سياق الطلب، فلا يستطيع العميل تزوير محتوى يُنسب للمستخدم.</p>
+<hr />
+<h2 id="قاعدة-البيانات-mongodb-mongoose">7. قاعدة البيانات (MongoDB / Mongoose)</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>البند</th>
+<th>القيمة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>المكتبة</td>
+<td><code>mongoose</code> 9</td>
+</tr>
+<tr class="even">
+<td>متغير الاتصال</td>
+<td><code>MONGODB_URI</code></td>
+</tr>
+<tr class="odd">
+<td>النماذج</td>
+<td>User، Profile، Skill، Project، Portfolio، SavedPortfolio</td>
+</tr>
+<tr class="even">
+<td>طبقة الوصول</td>
+<td><code>server/db/repository.ts</code> — كل الاستعلامات تمر منها</td>
+</tr>
+<tr class="odd">
+<td>البديل</td>
+<td>عند غياب الاتصال يُستخدم ملف <code>.data/portfoliogenie.json</code> فيعمل التطبيق محليًا بلا قاعدة بيانات</td>
+</tr>
+</tbody>
+</table>
+<p>الفهرسة: <code>email</code> فريد، و<code>googleId</code> / <code>githubId</code> فريدان مع <code>sparse</code>، و<code>slug</code> فريد لكل بورتفوليو.</p>
+<hr />
+<h2 id="الرفع-والملفات">8. الرفع والملفات</h2>
+<table>
+<thead>
+<tr class="header">
+<th>الطريقة</th>
+<th>المسار</th>
+<th>الوظيفة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>POST</td>
+<td><code>/api/profile/avatar</code></td>
+<td>رفع الصورة الشخصية</td>
+</tr>
+<tr class="even">
+<td>POST</td>
+<td><code>/api/profile/certificate</code></td>
+<td>رفع ملف شهادة</td>
+</tr>
+<tr class="odd">
+<td>GET</td>
+<td><code>/uploads/:filename</code></td>
+<td>تقديم الملف المرفوع</td>
+</tr>
+</tbody>
+</table>
+<p>تُستقبل الصورة كـ base64 في جسم الطلب، وتُكتب باسم <code>&lt;ObjectId&gt;.&lt;ext&gt;</code> داخل <code>.data/uploads</code>. مسار التقديم يتحقق من اسم الملف بتعبير نمطي صارم (ObjectId + امتداد صورة أو PDF) ويرفض أي مسار خارج المجلد، ويضيف <code>X-Content-Type-Options: nosniff</code>.</p>
+<hr />
+<h2 id="بقية-مسارات-الـ-api">9. بقية مسارات الـ API</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>المجموعة</th>
+<th>المسارات</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>الملف الشخصي</td>
+<td><code>GET /api/profile</code> · <code>PUT /api/profile</code></td>
+</tr>
+<tr class="even">
+<td>المهارات</td>
+<td><code>GET /api/skills</code> · <code>POST /api/skills</code> · <code>PUT /api/skills/:id</code> · <code>DELETE /api/skills/:id</code></td>
+</tr>
+<tr class="odd">
+<td>المشاريع</td>
+<td><code>GET /api/projects</code> · <code>POST /api/projects</code> · <code>PUT /api/projects/:id</code> · <code>DELETE /api/projects/:id</code></td>
+</tr>
+<tr class="even">
+<td>البورتفوليو</td>
+<td><code>GET /api/portfolio</code> · <code>PUT /api/portfolio</code></td>
+</tr>
+<tr class="odd">
+<td>العام</td>
+<td><code>GET /api/public/portfolio/:slug</code> · <code>GET /api/public/portfolio/:slug/translations/:lang</code></td>
+</tr>
+<tr class="even">
+<td>النسخ المحفوظة</td>
+<td><code>GET /api/saved-portfolios</code> · <code>POST /api/saved-portfolios</code> · <code>PUT /api/saved-portfolios/language</code> · <code>DELETE /api/saved-portfolios/:id</code> · <code>POST /api/saved-portfolios/:id/save</code> · <code>POST /api/saved-portfolios/:id/open</code></td>
+</tr>
+<tr class="odd">
+<td>الصحة</td>
+<td><code>GET /api/health</code></td>
+</tr>
+</tbody>
+</table>
+<p>الصفحتان العامتان <code>/api/public/portfolio/:slug</code> و<code>/translations/:lang</code> بلا مصادقة لأن زائر البورتفوليو لا يملك حسابًا؛ تُخدَّم منهما بيانات البورتفوليو المنشور فقط، ولا تُكشف أي بيانات خاصة بالحساب.</p>
+<hr />
+<h2 id="رموز-الأخطاء-والتعامل-معها">10. رموز الأخطاء والتعامل معها</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الرمز</th>
+<th>المعنى</th>
+<th>ما تعرضه الواجهة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>400</td>
+<td>بيانات ناقصة أو غير صحيحة</td>
+<td>نص الخطأ المحدد من الخادم</td>
+</tr>
+<tr class="even">
+<td>401</td>
+<td>جلسة منتهية أو غير صالحة</td>
+<td>تسجيل خروج وإعادة توجيه للدخول</td>
+</tr>
+<tr class="odd">
+<td>404</td>
+<td>عنصر غير موجود</td>
+<td>رسالة “غير موجود”</td>
+</tr>
+<tr class="even">
+<td>413</td>
+<td>ملف أكبر من الحد</td>
+<td>“الملف كبير جدًا”</td>
+</tr>
+<tr class="odd">
+<td>429 / 503</td>
+<td>ضغط على الخدمة أو تجاوز الحد</td>
+<td>“الخادم مشغول، حاول بعد لحظات” مع إعادة محاولة تلقائية للنموذج</td>
+</tr>
+<tr class="even">
+<td>500</td>
+<td>خطأ داخلي</td>
+<td>رسالة عامة دون كشف تفاصيل تقنية</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="تجربة-التحقق-من-التكاملات">11. تجربة التحقق من التكاملات</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>التكامل</th>
+<th>كيف تحققنا منه</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>البريد وكلمة المرور</td>
+<td>إنشاء حساب، خروج، دخول، تغيير كلمة المرور من الإعدادات</td>
+</tr>
+<tr class="even">
+<td>Google OAuth</td>
+<td>تسجيل دخول كامل من صفحة الدخول على النسخة المنشورة، وربط Google بحساب قائم</td>
+</tr>
+<tr class="odd">
+<td>GitHub OAuth</td>
+<td>تسجيل دخول بحساب GitHub، ثم وضع <code>mode=repos</code> لاستيراد المستودعات</td>
+</tr>
+<tr class="even">
+<td>GitHub REST</td>
+<td>البحث عن مستخدم عام واستيراد مستودع، وظهوره في صفحة المشاريع</td>
+</tr>
+<tr class="odd">
+<td>Gemini</td>
+<td>تشغيل المهام الخمس، ومحادثة تعديل البورتفوليو، وتوليد بورتفوليو كامل من CV</td>
+</tr>
+<tr class="even">
+<td>MongoDB</td>
+<td>إضافة مهارات ومشاريع وإعادة تحميل الصفحة للتأكد من بقاء البيانات</td>
+</tr>
+<tr class="odd">
+<td>النشر</td>
+<td>النسخة الحية على Vercel: صفحات عامة ولوحة تحكم ومسارات <code>/api/*</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="متغيرات-البيئة-المتعلقة-بالتكاملات">12. متغيرات البيئة المتعلقة بالتكاملات</h2>
+<table>
+<thead>
+<tr class="header">
+<th>المتغير</th>
+<th>يستخدمه</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>APP_URL</code></td>
+<td>بناء روابط رجوع OAuth وفحص أصل الطلب</td>
+</tr>
+<tr class="even">
+<td><code>JWT_SECRET</code></td>
+<td>توقيع رموز الجلسة</td>
+</tr>
+<tr class="odd">
+<td><code>MONGODB_URI</code></td>
+<td>الاتصال بقاعدة البيانات</td>
+</tr>
+<tr class="even">
+<td><code>GEMINI_API_KEY</code></td>
+<td>المساعد الذكي والترجمة</td>
+</tr>
+<tr class="odd">
+<td><code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code></td>
+<td>Google OAuth</td>
+</tr>
+<tr class="even">
+<td><code>GITHUB_CLIENT_ID</code> / <code>GITHUB_CLIENT_SECRET</code></td>
+<td>GitHub OAuth</td>
+</tr>
+</tbody>
+</table>
+</body></html>
