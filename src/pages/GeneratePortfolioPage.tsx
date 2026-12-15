@@ -71,12 +71,25 @@ interface SelectedCvFile {
   dataBase64: string;
 }
 
-const QUICK_CHAT_PROMPTS = [
-  'حسّن قسم About Me ليكون احترافياً ومختصراً',
-  'فعّل الوضع الداكن واجعل التصميم عصرياً',
-  'أضف شهادة CCNA في قسم الشهادات',
-  'اجعل المشاريع مميزة ورتّب المهارات',
-];
+const QUICK_CHAT_PROMPTS: Record<'en' | 'ar', string[]> = {
+  en: [
+    'Tighten the About Me section into a professional, concise bio',
+    'Switch to dark mode and make the design look modern',
+    'Add my CCNA certificate to the Certifications section',
+    'Feature my best projects and group the skills',
+  ],
+  ar: [
+    'حسّن قسم About Me ليكون احترافياً ومختصراً',
+    'فعّل الوضع الداكن واجعل التصميم عصرياً',
+    'أضف شهادة CCNA في قسم الشهادات',
+    'اجعل المشاريع مميزة ورتّب المهارات',
+  ],
+};
+
+const WELCOME_TEXT: Record<'en' | 'ar', string> = {
+  en: "Welcome! I'm the portfolio assistant. Upload your photo and CV above and generate the portfolio, then talk to me here to edit any part directly (change the template or colours, improve the bio, move certificates like CCNA into the Certifications section and attach the certificate file, or add projects).",
+  ar: 'أهلاً بك! أنا مساعد البورتفوليو. تقدر ترفع صورتك والـ CV فوق وتولّد البورتفوليو، وبعدها تكلمني هنا لتعديل أي جزء مباشرة (تغيير القالب أو الألوان، تحسين النبذة، نقل الشهادات مثل CCNA لقسم الشهادات ورفع ملف الشهادة، أو إضافة مشاريع).',
+};
 
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -106,16 +119,20 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-// A failed generation must never show a bare server error. The success line and the chat
-// copy on this page are Arabic, so the failure message is Arabic too and says what to do next.
-function describeGenerationFailure(err: unknown): string {
+// A failed generation must never show a bare server error. The message follows the app
+// language and always says what to do next.
+function describeGenerationFailure(err: unknown, isAr: boolean): string {
   const status = err instanceof ApiError ? err.status : 0;
   const raw = err instanceof Error ? err.message : '';
   if (status === 401) {
-    return 'انتهت الجلسة. سجّل الدخول تاني وبعدها اضغط زرار التوليد.';
+    return isAr
+      ? 'انتهت الجلسة. سجّل الدخول تاني وبعدها اضغط زرار التوليد.'
+      : 'Your session expired. Sign in again, then press Generate.';
   }
   if (status === 429 || /quota|rate limit|too many requests/i.test(raw)) {
-    return 'خدمة التوليد وصلت للحد المسموح مؤقتاً. استنى دقيقة واضغط زرار التوليد تاني.';
+    return isAr
+      ? 'خدمة التوليد وصلت للحد المسموح مؤقتاً. استنى دقيقة واضغط زرار التوليد تاني.'
+      : 'Generation hit its temporary limit. Wait a minute, then press Generate again.';
   }
   if (
     status === 502 ||
@@ -123,9 +140,13 @@ function describeGenerationFailure(err: unknown): string {
     status === 504 ||
     /overload|busy|high demand|unavailable|try again in a few seconds|server was busy/i.test(raw)
   ) {
-    return 'خدمة التوليد مشغولة دلوقتي. الـ CV اللي رفعته لسه موجود فوق، اضغط زرار التوليد تاني بعد شوية ثواني.';
+    return isAr
+      ? 'خدمة التوليد مشغولة دلوقتي. الـ CV اللي رفعته لسه موجود فوق، اضغط زرار التوليد تاني بعد شوية ثواني.'
+      : 'Generation is busy right now. The CV you uploaded is still there - press Generate again in a few seconds.';
   }
-  return 'حصلت مشكلة وأحنا بنولّد البورتفوليو، ومفيش حاجة اتغيرت في بياناتك. جرّب تاني بعد شوية، ولو المشكلة كملت كلّمني وأنا أظبطها.';
+  return isAr
+    ? 'حصلت مشكلة وأحنا بنولّد البورتفوليو، ومفيش حاجة اتغيرت في بياناتك. جرّب تاني بعد شوية، ولو المشكلة كملت كلّمني وأنا أظبطها.'
+    : 'Something went wrong while generating the portfolio, and nothing in your data changed. Try again in a moment, and if it keeps happening get in touch and I will fix it.';
 }
 
 export function GeneratePortfolioPage() {
@@ -163,13 +184,22 @@ export function GeneratePortfolioPage() {
   const [statusMessage, setStatusMessage] = useState('');
   const [result, setResult] = useState<GenerationResult | null>(null);
 
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'welcome',
       role: 'model',
-      text: 'أهلاً بك! أنا مساعد البورتفوليو. تقدر ترفع صورتك والـ CV فوق وتولّد البورتفوليو، وبعدها تكلمني هنا لتعديل أي جزء مباشرة (تغيير القالب أو الألوان، تحسين النبذة، نقل الشهادات مثل CCNA لقسم الشهادات ورفع ملف الشهادة، أو إضافة مشاريع).',
+      text: WELCOME_TEXT[isAr ? 'ar' : 'en'],
     },
   ]);
+
+  // The welcome bubble is app copy, not a reply, so it follows the interface language.
+  useEffect(() => {
+    setChatMessages((prev) =>
+      prev.map((msg) =>
+        msg.id === 'welcome' ? { ...msg, text: WELCOME_TEXT[isAr ? 'ar' : 'en'] } : msg,
+      ),
+    );
+  }, [isAr]);
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
 
@@ -241,7 +271,11 @@ export function GeneratePortfolioPage() {
       setAvatarUrl(res.avatarUrl);
       setProfile(res.profile);
       await refreshSession();
-      setStatusMessage('تم رفع الصورة الشخصية وتحديث المعاينة بنجاح.');
+      setStatusMessage(
+        isAr
+          ? 'تم رفع الصورة الشخصية وتحديث المعاينة بنجاح.'
+          : 'Profile photo uploaded and the preview is updated.',
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to upload profile photo.');
     } finally {
@@ -334,7 +368,11 @@ export function GeneratePortfolioPage() {
         },
       );
       if (res.profile) setProfile(res.profile);
-      setStatusMessage('تم رفع ملف الشهادة وربطه بالبورتفوليو بنجاح.');
+      setStatusMessage(
+        isAr
+          ? 'تم رفع ملف الشهادة وربطه بالبورتفوليو بنجاح.'
+          : 'Certificate file uploaded and linked to the portfolio.',
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to upload certificate.');
     } finally {
@@ -367,13 +405,19 @@ export function GeneratePortfolioPage() {
         body: JSON.stringify({ imageUrl: dataUrl }),
       });
       setProjects((prev) => prev.map((p) => (p.id === res.project.id ? res.project : p)));
-      setStatusMessage('تم رفع صورة المشروع وربطها بالبورتفوليو.');
+      setStatusMessage(
+        isAr
+          ? 'تم رفع صورة المشروع وربطها بالبورتفوليو.'
+          : 'Project image uploaded and linked to the portfolio.',
+      );
       setChatMessages((prev) => [
         ...prev,
         {
           id: `pimg_${Date.now()}`,
           role: 'model',
-          text: `تم رفع صورة مشروع "${res.project.title}" وهي ظاهرة دلوقتي على البورتفوليو المنشور.`,
+          text: isAr
+            ? `تم رفع صورة مشروع "${res.project.title}" وهي ظاهرة دلوقتي على البورتفوليو المنشور.`
+            : `The ${res.project.title} project image is uploaded and now shows on the published portfolio.`,
         },
       ]);
     } catch (err) {
@@ -413,7 +457,11 @@ export function GeneratePortfolioPage() {
       setProjects(data.projects);
       setPortfolio(data.portfolio);
       setResult(data);
-      setStatusMessage('تم بناء البورتفوليو الكامل وتحديث المعاينة المباشرة.');
+      setStatusMessage(
+        isAr
+          ? 'تم بناء البورتفوليو الكامل وتحديث المعاينة المباشرة.'
+          : 'Full portfolio built and the live preview is updated.',
+      );
 
       const missingCerts = (data.profile.certifications || []).filter((c) => !c.certificateFileUrl);
       if (missingCerts.length > 0) {
@@ -422,7 +470,9 @@ export function GeneratePortfolioPage() {
           {
             id: `gen_${Date.now()}`,
             role: 'model',
-            text: `تم استخراج ${missingCerts.length} شهادة مهنية (${missingCerts.map((c) => c.name).join('، ')}) وإضافتها لقسم الشهادات. لو عندك ملفات PDF أو صور لهذه الشهادات، تقدر ترفعها مباشرة من الزر بالأسفل علشان الزوار يشوفوها.`,
+            text: isAr
+              ? `تم استخراج ${missingCerts.length} شهادة مهنية (${missingCerts.map((c) => c.name).join('، ')}) وإضافتها لقسم الشهادات. لو عندك ملفات PDF أو صور لهذه الشهادات، تقدر ترفعها مباشرة من الزر بالأسفل علشان الزوار يشوفوها.`
+              : `Found ${missingCerts.length} professional ${missingCerts.length === 1 ? 'certificate' : 'certificates'} (${missingCerts.map((c) => c.name).join(', ')}) and added ${missingCerts.length === 1 ? 'it' : 'them'} to the Certifications section. If you have PDFs or images for them, upload them with the button below so visitors can see them.`,
             needsCertificateUploadFor: missingCerts.map((c) => c.name),
           },
         ]);
@@ -439,15 +489,19 @@ export function GeneratePortfolioPage() {
           {
             id: `genimg_${Date.now()}`,
             role: 'model',
-            text: `البورتفوليو جاهز. المشاريع اللي لسه من غير صورة: ${missingProjectImages
-              .map((p) => p.title)
-              .join('، ')}. لو عندك صورة للمشروع ده ارفعها من الزر اللي تحت وهتظهر على البورتفوليو على طول. لو مش عندك صورة لمشروع، سيبه زي ما هو والبروجكت هيكمل عادي.`,
+            text: isAr
+              ? `البورتفوليو جاهز. المشاريع اللي لسه من غير صورة: ${missingProjectImages
+                  .map((p) => p.title)
+                  .join('، ')}. لو عندك صورة للمشروع ده ارفعها من الزر اللي تحت وهتظهر على البورتفوليو على طول. لو مش عندك صورة لمشروع، سيبه زي ما هو والبروجكت هيكمل عادي.`
+              : `Your portfolio is ready. Projects still without an image: ${missingProjectImages
+                  .map((p) => p.title)
+                  .join(', ')}. If you have an image for one of them, upload it with the button below and it shows on the portfolio right away. If a project has no image, leave it as it is - the project still shows fine.`,
             needsProjectImageFor: missingProjectImages.map((p) => p.title),
           },
         ]);
       }
     } catch (err) {
-      setError(describeGenerationFailure(err));
+      setError(describeGenerationFailure(err, isAr));
     } finally {
       setGenerating(false);
     }
@@ -502,7 +556,9 @@ export function GeneratePortfolioPage() {
         {
           id: `err_${Date.now()}`,
           role: 'model',
-          text: `حدث خطأ أثناء تنفيذ الطلب: ${errMsg}`,
+          text: isAr
+            ? `حدث خطأ أثناء تنفيذ الطلب: ${errMsg}`
+            : `Something went wrong with that request: ${errMsg}`,
         },
       ]);
     } finally {
@@ -877,7 +933,15 @@ export function GeneratePortfolioPage() {
                           ) : (
                             <Upload className="w-3 h-3 text-blue-600" />
                           )}
-                          <span>{cert.certificateFileUrl ? 'Attached ✓' : 'Upload File'}</span>
+                          <span>
+                            {cert.certificateFileUrl
+                              ? isAr
+                                ? 'مرفق ✓'
+                                : 'Attached ✓'
+                              : isAr
+                                ? 'ارفع ملف'
+                                : 'Upload File'}
+                          </span>
                           <input
                             type="file"
                             accept=".pdf,application/pdf,image/png,image/jpeg,image/webp"
@@ -938,7 +1002,9 @@ export function GeneratePortfolioPage() {
                 <div>
                   <h2 className="text-sm font-semibold">{isAr ? 'محادثة البورتفوليو' : 'Portfolio Chat'}</h2>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    اطلب أي تعديل وسيُنفّذ مباشرة في البورتفوليو
+                    {isAr
+                      ? 'اطلب أي تعديل وسيُنفّذ مباشرة في البورتفوليو'
+                      : 'Ask for any change and it is applied to the portfolio right away'}
                   </p>
                 </div>
               </div>
@@ -984,8 +1050,12 @@ export function GeneratePortfolioPage() {
                               <Upload className="w-3.5 h-3.5" />
                               <span>
                                 {matched.certificateFileUrl
-                                  ? `${matched.name} (Uploaded ✓)`
-                                  : `ارفع شهادة ${matched.name} (PDF / صورة)`}
+                                  ? isAr
+                                    ? `${matched.name} (تم الرفع ✓)`
+                                    : `${matched.name} (Uploaded ✓)`
+                                  : isAr
+                                    ? `ارفع شهادة ${matched.name} (PDF / صورة)`
+                                    : `Upload the ${matched.name} certificate (PDF / image)`}
                               </span>
                               <input
                                 type="file"
@@ -1017,8 +1087,12 @@ export function GeneratePortfolioPage() {
                               <Upload className="w-3.5 h-3.5" />
                               <span>
                                 {matched.imageUrl
-                                  ? `${matched.title} (Uploaded ✓)`
-                                  : `ارفع صورة مشروع ${matched.title}`}
+                                  ? isAr
+                                    ? `${matched.title} (تم الرفع ✓)`
+                                    : `${matched.title} (Uploaded ✓)`
+                                  : isAr
+                                    ? `ارفع صورة مشروع ${matched.title}`
+                                    : `Upload an image for ${matched.title}`}
                               </span>
                               <input
                                 type="file"
@@ -1039,7 +1113,7 @@ export function GeneratePortfolioPage() {
                 <div className="flex items-start">
                   <div className="rounded-xl px-4 py-3 bg-slate-100 dark:bg-slate-800 text-xs text-slate-500 flex items-center gap-2">
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>جاري تعديل البورتفوليو...</span>
+                    <span>{isAr ? 'جاري تعديل البورتفوليو...' : 'Updating the portfolio...'}</span>
                   </div>
                 </div>
               )}
@@ -1048,7 +1122,7 @@ export function GeneratePortfolioPage() {
 
             {/* Quick Suggestion Prompts */}
             <div className="px-4 py-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-1.5">
-              {QUICK_CHAT_PROMPTS.map((prompt) => (
+              {(isAr ? QUICK_CHAT_PROMPTS.ar : QUICK_CHAT_PROMPTS.en).map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
@@ -1072,7 +1146,11 @@ export function GeneratePortfolioPage() {
                 dir="auto"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                placeholder="اكتب طلبك لتعديل البورتفوليو..."
+                placeholder={
+                  isAr
+                    ? 'اكتب طلبك لتعديل البورتفوليو...'
+                    : 'Type the change you want in the portfolio...'
+                }
                 disabled={chatLoading}
                 className="flex-1 px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
               />

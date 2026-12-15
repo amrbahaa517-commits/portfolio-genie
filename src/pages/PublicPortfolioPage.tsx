@@ -319,7 +319,9 @@ export function PublicPortfolioPage() {
         )}
       </div>
       <footer className="border-t border-slate-200 dark:border-slate-800 py-4 text-center text-[11px] text-slate-400 dark:text-slate-500">
-        © 2026 Amr Bahaa Hamouda. All rights reserved. · جميع الحقوق محفوظة
+        {language === 'ar'
+          ? '© 2026 Amr Bahaa Hamouda. جميع الحقوق محفوظة.'
+          : '© 2026 Amr Bahaa Hamouda. All rights reserved.'}
       </footer>
     </div>
   );

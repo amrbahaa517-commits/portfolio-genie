@@ -527,7 +527,9 @@ export function LandingPage() {
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-6 mt-6 text-center text-[11px] text-slate-400 dark:text-slate-500">
-          © 2026 Amr Bahaa Hamouda. All rights reserved. · جميع الحقوق محفوظة
+          {isAr
+            ? '© 2026 Amr Bahaa Hamouda. جميع الحقوق محفوظة.'
+            : '© 2026 Amr Bahaa Hamouda. All rights reserved.'}
         </div>
       </footer>
     </div>

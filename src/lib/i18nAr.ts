@@ -806,6 +806,16 @@ Object.assign(AR, {
     "مساعد الكتابة اتأخر في الرد. اللي كتبته محفوظ زي ما هو، اضغط توليد تاني.",
 });
 
+// The Arabic content section of the profile editor and two sample placeholders.
+Object.assign(AR, {
+  'Arabic content': 'المحتوى العربي',
+  'Write the Arabic version here. Any field you leave empty shows the English text on the public page.':
+    'اكتب النسخة العربية هنا. أي حقل تسيبه فاضي هيظهر بالإنجليزي في الصفحة.',
+  'Front-end developer': 'مطور واجهات أمامية',
+  'DEPI graduate, built 3 React and MongoDB apps, interested in cloud systems...':
+    'خريج DEPI، بنيت ٣ تطبيقات React وMongoDB، ومهتم بأنظمة السحابة...',
+});
+
 AR_PATTERNS.unshift(
   ["^Custom Project · Featured$", "مشروع مخصص · مميز"],
   ["^GitHub Import · Featured$", "استيراد GitHub · مميز"],

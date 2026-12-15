@@ -3,9 +3,12 @@ import { Award, Check, FileText, Plus, Save, Trash2, Upload } from 'lucide-react
 import { DashboardLayout } from '../components/DashboardLayout.tsx';
 import { SafeImage } from '../components/SafeImage.tsx';
 import { apiRequest } from '../lib/api.ts';
+import { useLanguage } from '../context/LanguageContext.tsx';
 import type { CertificationItem, EducationItem, ExperienceItem, ProfileData } from '../types.ts';
 
 export function ProfileEditorPage() {
+  const { language } = useLanguage();
+  const isAr = language === 'ar';
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -711,60 +714,60 @@ export function ProfileEditorPage() {
               A field left empty falls back to the primary text on the public page. */}
           <section className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
             <div>
-              <h2 className="text-base font-semibold">المحتوى العربي</h2>
+              <h2 className="text-base font-semibold">Arabic content</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                اكتب النسخة العربية هنا. أي حقل تسيبه فاضي هيظهر بالإنجليزي في الصفحة.
+                Write the Arabic version here. Any field you leave empty shows the English text on the public page.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">المسمى المهني</label>
-                <input dir="rtl" type="text" value={profile.professionalTitleAr ?? ''} onChange={(e) => setProfile({ ...profile, professionalTitleAr: e.target.value })} placeholder="مطوّر واجهات أمامية" className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Professional title</label>
+                <input dir="rtl" type="text" value={profile.professionalTitleAr ?? ''} onChange={(e) => setProfile({ ...profile, professionalTitleAr: e.target.value })} placeholder={isAr ? 'مطوّر واجهات أمامية' : 'Front-end developer, in Arabic'} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">الموقع</label>
-                <input dir="rtl" type="text" value={profile.locationAr ?? ''} onChange={(e) => setProfile({ ...profile, locationAr: e.target.value })} placeholder="دمنهور، مصر" className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Location</label>
+                <input dir="rtl" type="text" value={profile.locationAr ?? ''} onChange={(e) => setProfile({ ...profile, locationAr: e.target.value })} placeholder={isAr ? 'دمنهور، مصر' : 'City, country, in Arabic'} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">نبذة عنك</label>
-                <textarea dir="rtl" rows={4} value={profile.aboutMeAr ?? ''} onChange={(e) => setProfile({ ...profile, aboutMeAr: e.target.value })} placeholder="اكتب نبذتك بالعربي..." className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">About you</label>
+                <textarea dir="rtl" rows={4} value={profile.aboutMeAr ?? ''} onChange={(e) => setProfile({ ...profile, aboutMeAr: e.target.value })} placeholder={isAr ? 'اكتب نبذتك بالعربي...' : 'Write your bio in Arabic'} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
               </div>
             </div>
             {profile.experience.length > 0 && (
               <div className="space-y-3">
-                <h3 className="text-sm font-semibold">الخبرات</h3>
+                <h3 className="text-sm font-semibold">Experience</h3>
                 {profile.experience.map((exp) => (
                   <div key={exp.id} className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input dir="rtl" type="text" placeholder="المسمى الوظيفي" value={exp.roleAr ?? ''} onChange={(e) => updateExperience(exp.id, { roleAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                      <input dir="rtl" type="text" placeholder="اسم الشركة" value={exp.companyAr ?? ''} onChange={(e) => updateExperience(exp.id, { companyAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                      <input dir="rtl" type="text" placeholder={isAr ? 'المسمى الوظيفي' : 'Job title, in Arabic'} value={exp.roleAr ?? ''} onChange={(e) => updateExperience(exp.id, { roleAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                      <input dir="rtl" type="text" placeholder={isAr ? 'اسم الشركة' : 'Company name, in Arabic'} value={exp.companyAr ?? ''} onChange={(e) => updateExperience(exp.id, { companyAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                     </div>
-                    <textarea dir="rtl" rows={2} placeholder="وصف مختصر بالعربي" value={exp.descriptionAr ?? ''} onChange={(e) => updateExperience(exp.id, { descriptionAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                    <textarea dir="rtl" rows={2} placeholder={isAr ? 'وصف مختصر بالعربي' : 'Short description, in Arabic'} value={exp.descriptionAr ?? ''} onChange={(e) => updateExperience(exp.id, { descriptionAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                   </div>
                 ))}
               </div>
             )}
             {profile.education.length > 0 && (
               <div className="space-y-3">
-                <h3 className="text-sm font-semibold">التعليم</h3>
+                <h3 className="text-sm font-semibold">Education</h3>
                 {profile.education.map((edu) => (
                   <div key={edu.id} className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input dir="rtl" type="text" placeholder="الدرجة العلمية" value={edu.degreeAr ?? ''} onChange={(e) => updateEducation(edu.id, { degreeAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                      <input dir="rtl" type="text" placeholder="التخصص" value={edu.fieldAr ?? ''} onChange={(e) => updateEducation(edu.id, { fieldAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                      <input dir="rtl" type="text" placeholder={isAr ? 'الدرجة العلمية' : 'Degree, in Arabic'} value={edu.degreeAr ?? ''} onChange={(e) => updateEducation(edu.id, { degreeAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                      <input dir="rtl" type="text" placeholder={isAr ? 'التخصص' : 'Field of study, in Arabic'} value={edu.fieldAr ?? ''} onChange={(e) => updateEducation(edu.id, { fieldAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                     </div>
-                    <textarea dir="rtl" rows={2} placeholder="وصف مختصر بالعربي" value={edu.descriptionAr ?? ''} onChange={(e) => updateEducation(edu.id, { descriptionAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                    <textarea dir="rtl" rows={2} placeholder={isAr ? 'وصف مختصر بالعربي' : 'Short description, in Arabic'} value={edu.descriptionAr ?? ''} onChange={(e) => updateEducation(edu.id, { descriptionAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                   </div>
                 ))}
               </div>
             )}
             {profile.certifications.length > 0 && (
               <div className="space-y-3">
-                <h3 className="text-sm font-semibold">الشهادات</h3>
+                <h3 className="text-sm font-semibold">Certifications</h3>
                 {profile.certifications.map((cert) => (
                   <div key={cert.id} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input dir="rtl" type="text" placeholder="اسم الشهادة" value={cert.nameAr ?? ''} onChange={(e) => updateCertification(cert.id, { nameAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                    <input dir="rtl" type="text" placeholder="جهة الإصدار" value={cert.issuerAr ?? ''} onChange={(e) => updateCertification(cert.id, { issuerAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                    <input dir="rtl" type="text" placeholder={isAr ? 'اسم الشهادة' : 'Certificate name, in Arabic'} value={cert.nameAr ?? ''} onChange={(e) => updateCertification(cert.id, { nameAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                    <input dir="rtl" type="text" placeholder={isAr ? 'جهة الإصدار' : 'Issuer, in Arabic'} value={cert.issuerAr ?? ''} onChange={(e) => updateCertification(cert.id, { issuerAr: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                   </div>
                 ))}
               </div>

@@ -322,7 +322,7 @@ export function AIAssistantPage() {
                   rows={4}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="خريج DEPI، بنيت ٣ تطبيقات React وMongoDB، ومهتم بأنظمة السحابة..."
+                  placeholder="DEPI graduate, built 3 React and MongoDB apps, interested in cloud systems..."
                   className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                 />
               </div>

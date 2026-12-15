@@ -204,7 +204,13 @@ export function MyPortfoliosPage() {
                     {isAr ? 'القالب: ' : 'Template: '}
                     {TEMPLATE_LABELS[item.templateId] || item.templateId}
                     {' · '}
-                    {item.language === 'ar' ? 'عربي' : 'English'}
+                    {isAr
+                      ? item.language === 'ar'
+                        ? 'عربي'
+                        : 'إنجليزي'
+                      : item.language === 'ar'
+                        ? 'Arabic'
+                        : 'English'}
                     {isActive ? (isAr ? ' · المفتوح دلوقتي' : ' · open now') : ''}
                   </p>
 
