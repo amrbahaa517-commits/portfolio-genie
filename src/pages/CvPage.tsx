@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Download, Mail, MapPin, Phone } from 'lucide-react';
+import { whatsappHref } from '../lib/whatsapp.ts';
 import { useLanguage } from '../context/LanguageContext.tsx';
 import { translatePage } from '../lib/pageTranslate.ts';
 import type { PortfolioData, ProfileData, ProjectItem, SkillItem } from '../types.ts';
@@ -125,9 +126,24 @@ export function CvPage() {
               {profile.email && (
                 <span className="inline-flex items-center gap-1"><Mail className="w-3.5 h-3.5" />{profile.email}</span>
               )}
-              {profile.phone && (
-                <span className="inline-flex items-center gap-1"><Phone className="w-3.5 h-3.5" />{profile.phone}</span>
-              )}
+              {profile.phone && (() => {
+                const href = whatsappHref(profile.phone);
+                const content = <><Phone className="w-3.5 h-3.5" />{profile.phone}</>;
+
+                return href ? (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={isAr ? `التواصل عبر واتساب على ${profile.phone}` : `Contact via WhatsApp at ${profile.phone}`}
+                    className="inline-flex items-center gap-1 hover:underline"
+                  >
+                    {content}
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center gap-1">{content}</span>
+                );
+              })()}
               {links.github && <span>{links.github.replace(/^https?:\/\//, '')}</span>}
               {links.linkedin && <span>{links.linkedin.replace(/^https?:\/\//, '')}</span>}
               {links.website && <span>{links.website.replace(/^https?:\/\//, '')}</span>}
@@ -239,4 +255,3 @@ export function CvPage() {
     </div>
   );
 }
-
