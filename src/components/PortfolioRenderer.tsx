@@ -22,6 +22,7 @@ import {
   useSpring,
 } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext.tsx';
+import { whatsappHref } from '../lib/whatsapp.ts';
 import { SafeImage } from './SafeImage.tsx';
 import type {
   CertificationItem,
@@ -1090,12 +1091,29 @@ export function PortfolioRenderer({
                       <span>{profile.email}</span>
                     </a>
                   )}
-                  {profile.phone && (
-                    <span className="inline-flex items-center gap-2 tabular-nums">
-                      <Phone className="w-4 h-4 shrink-0" style={{ color: accent }} />
-                      <span>{profile.phone}</span>
-                    </span>
-                  )}
+                  {profile.phone && (() => {
+                    const href = whatsappHref(profile.phone);
+                    const content = (
+                      <>
+                        <Phone className="w-4 h-4 shrink-0" style={{ color: accent }} />
+                        <span>{profile.phone}</span>
+                      </>
+                    );
+
+                    return href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={isAr ? `التواصل عبر واتساب على ${profile.phone}` : `Contact via WhatsApp at ${profile.phone}`}
+                        className="inline-flex items-center gap-2 tabular-nums hover:underline"
+                      >
+                        {content}
+                      </a>
+                    ) : (
+                      <span className="inline-flex items-center gap-2 tabular-nums">{content}</span>
+                    );
+                  })()}
                   {profile.socialLinks.website && (
                     <a
                       href={profile.socialLinks.website}
@@ -1192,6 +1210,5 @@ export function PortfolioRenderer({
     </div>
   );
 }
-
 
 
