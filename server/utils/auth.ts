@@ -240,14 +240,30 @@ export async function requireAuth(
     return;
   }
 
+  let verified = verifyAuthToken(token);
+  let effectiveSource = source;
+
+  // A token cached in the browser can outlive the one in the cookie (an older
+  // signing secret, a cleared storage, a rebuilt deployment). The cookie is
+  // just as valid a session, so try it before telling the person to sign in.
+  if (!verified && source === 'bearer') {
+    const cookieToken = req.cookies?.[AUTH_COOKIE_NAME];
+    if (typeof cookieToken === 'string' && cookieToken) {
+      const fromCookie = verifyAuthToken(cookieToken);
+      if (fromCookie) {
+        verified = fromCookie;
+        effectiveSource = 'cookie';
+      }
+    }
+  }
+
   // Enforce Origin check on cookie-authenticated state-changing requests
   const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase());
-  if (source === 'cookie' && isMutation && !isAllowedRequestOrigin(req)) {
+  if (effectiveSource === 'cookie' && isMutation && !isAllowedRequestOrigin(req)) {
     res.status(403).json({ error: 'Forbidden request origin.' });
     return;
   }
 
-  const verified = verifyAuthToken(token);
   if (!verified) {
     res.clearCookie(AUTH_COOKIE_NAME, {
       httpOnly: true,

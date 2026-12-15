@@ -1,21 +1,29 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
+import { AuthCheckingScreen, SessionRetryScreen } from './AuthScreens.tsx';
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, status, retrySession } = useAuth();
   const location = useLocation();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400 text-sm">
-        Loading workspace...
-      </div>
-    );
+    return <AuthCheckingScreen />;
   }
 
   if (!user) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    // The check never came back: the session is unknown, not gone. Sending the
+    // person to the login page here is what made Back look like a sign-out.
+    if (status === 'unreachable') {
+      return <SessionRetryScreen onRetry={retrySession} />;
+    }
+    return (
+      <Navigate
+        to="/login"
+        state={{ from: `${location.pathname}${location.search}` }}
+        replace
+      />
+    );
   }
 
   return <>{children}</>;

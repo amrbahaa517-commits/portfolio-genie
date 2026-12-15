@@ -81,7 +81,9 @@ githubRouter.get('/api/github/repos', requireAuth, async (req: AuthenticatedRequ
       return;
     }
     if (ghResp.status === 401) {
-      res.status(401).json({
+      // Not our session: the stored GitHub token is dead. A 401 here would make
+      // the app treat it as a sign-out, so report it as a bad connection instead.
+      res.status(400).json({
         error: 'GitHub integration token expired or was revoked. Please reconnect GitHub.',
       });
       return;

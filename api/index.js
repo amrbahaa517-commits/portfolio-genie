@@ -998,12 +998,23 @@ async function requireAuth(req, res, next) {
     res.status(401).json({ error: "Authentication required. Please sign in." });
     return;
   }
+  let verified = verifyAuthToken(token);
+  let effectiveSource = source;
+  if (!verified && source === "bearer") {
+    const cookieToken = req.cookies?.[AUTH_COOKIE_NAME];
+    if (typeof cookieToken === "string" && cookieToken) {
+      const fromCookie = verifyAuthToken(cookieToken);
+      if (fromCookie) {
+        verified = fromCookie;
+        effectiveSource = "cookie";
+      }
+    }
+  }
   const isMutation = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method.toUpperCase());
-  if (source === "cookie" && isMutation && !isAllowedRequestOrigin(req)) {
+  if (effectiveSource === "cookie" && isMutation && !isAllowedRequestOrigin(req)) {
     res.status(403).json({ error: "Forbidden request origin." });
     return;
   }
-  const verified = verifyAuthToken(token);
   if (!verified) {
     res.clearCookie(AUTH_COOKIE_NAME, {
       httpOnly: true,
@@ -3797,7 +3808,7 @@ githubRouter.get("/api/github/repos", requireAuth, async (req, res) => {
       return;
     }
     if (ghResp.status === 401) {
-      res.status(401).json({
+      res.status(400).json({
         error: "GitHub integration token expired or was revoked. Please reconnect GitHub."
       });
       return;

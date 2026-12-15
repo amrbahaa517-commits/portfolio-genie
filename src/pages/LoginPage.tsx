@@ -1,24 +1,40 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, ArrowRight, Languages, Moon, Sun } from 'lucide-react';
 import { OAuthButton } from '../components/OAuthButtons.tsx';
+import { AuthCheckingScreen, SessionRetryScreen } from '../components/AuthScreens.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useLanguage } from '../context/LanguageContext.tsx';
 import { useTheme } from '../context/ThemeContext.tsx';
 
 export function LoginPage() {
-  const { user, loginWithEmail, refreshSession, providersStatus } = useAuth();
+  const { user, loading, status, retrySession, loginWithEmail, refreshSession, providersStatus } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { language, isRtl, toggleLanguage } = useLanguage();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  const fromParam = (location.state as { from?: unknown } | null)?.from;
+  const destination =
+    typeof fromParam === 'string' && fromParam.startsWith('/dashboard') ? fromParam : '/dashboard';
+
+  // While the session is still being checked, show neither the form nor a
+  // redirect: a signed-in person must never land on "sign in" on the way back.
+  if (loading) {
+    return <AuthCheckingScreen />;
+  }
+
   if (user) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={destination} replace />;
+  }
+
+  if (status === 'unreachable') {
+    return <SessionRetryScreen onRetry={retrySession} />;
   }
 
   const handleSubmit = async (e: FormEvent) => {
@@ -27,7 +43,7 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       await loginWithEmail(email, password);
-      navigate('/dashboard');
+      navigate(destination, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.');
     } finally {
@@ -38,7 +54,7 @@ export function LoginPage() {
   const handleOAuthSuccess = async () => {
     const authed = await refreshSession();
     if (authed) {
-      navigate('/dashboard');
+      navigate(destination, { replace: true });
     } else {
       setError('Authentication completed, but session could not be verified. Please allow third-party cookies or try again.');
     }
