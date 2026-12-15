@@ -38,7 +38,11 @@ export function SignUpPage() {
     e.preventDefault();
     setError('');
     if (password.length < 8) {
-      setError('Password must be at least 8 characters long.');
+      setError(
+        language === 'ar'
+          ? 'كلمة المرور لازم ٨ حروف على الأقل.'
+          : 'Password must be at least 8 characters long.',
+      );
       return;
     }
     setSubmitting(true);
@@ -46,7 +50,7 @@ export function SignUpPage() {
       await registerWithEmail(fullName, email, password);
       navigate(destination, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to create account.');
+      setError(err instanceof Error ? err.message : language === 'ar' ? 'مش قادرين نعمل الحساب.' : 'Unable to create account.');
     } finally {
       setSubmitting(false);
     }
@@ -63,7 +67,11 @@ export function SignUpPage() {
     if (authed) {
       navigate(destination, { replace: true });
     } else {
-      setError('Authentication completed, but session could not be verified. Please allow third-party cookies or try again.');
+      setError(
+        language === 'ar'
+          ? 'تم الدخول، بس مش قادرين نتأكد من الجلسة. اسمح بالكوكيز وجرّب تاني.'
+          : 'Authentication completed, but session could not be verified. Please allow third-party cookies or try again.',
+      );
     }
   };
 
