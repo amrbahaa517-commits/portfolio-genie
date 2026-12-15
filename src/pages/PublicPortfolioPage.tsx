@@ -20,7 +20,7 @@ export function PublicPortfolioPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { language, isRtl, setLanguage } = useLanguage();
+  const { language, isRtl, setLanguageTransient } = useLanguage();
   const [viewLang, setViewLang] = useState<string>(() => {
     try {
       const stored = localStorage.getItem('pg_portfolio_lang') || 'en';
@@ -32,6 +32,8 @@ export function PublicPortfolioPage() {
     }
   });
   const [translating, setTranslating] = useState(false);
+
+
 
   // Arabic is authored by the owner, so it is never machine translated.
   // Every other language rides on the translation endpoint and is labelled as such.
@@ -49,12 +51,12 @@ export function PublicPortfolioPage() {
     }
     if (viewLang === 'ar') {
       stopWatching();
-      setLanguage('ar');
+      setLanguageTransient('ar');
       return;
     }
     // Only the machine-translation path needs the English base. Leaving the app language alone
     // for plain English keeps an Arabic app from being switched to English by a preview visit.
-    if (isMachine) setLanguage('en');
+    if (isMachine) setLanguageTransient('en');
     if (!isMachine || !data) {
       stopWatching();
       return;
@@ -72,7 +74,7 @@ export function PublicPortfolioPage() {
       clearTimeout(timer);
       stopWatching();
     };
-  }, [viewLang, isMachine, data, setLanguage]);
+  }, [viewLang, isMachine, data, setLanguageTransient]);
 
   // Read-only template preview. ?template=<id> renders that template with its own
   // fictional demo content; adding &own=1 renders the owner's real data instead.
