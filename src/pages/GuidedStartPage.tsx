@@ -183,7 +183,7 @@ export function GuidedStartPage() {
               </div>
               <div>
                 <label className={labelClass}>Professional title</label>
-                <input className={inputClass} value={professionalTitle} onChange={(e) => setProfessionalTitle(e.target.value)} placeholder="Frontend Developer" />
+                <input className={inputClass} value={professionalTitle} onChange={(e) => setProfessionalTitle(e.target.value)} placeholder="مطور واجهات أمامية" />
               </div>
               <div>
                 <label className={labelClass}>Location</label>

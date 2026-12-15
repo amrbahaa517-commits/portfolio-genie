@@ -96,16 +96,18 @@ function walk(node: Node, lang: Lang) {
   }
   if (node.nodeType !== 1) return;
   const el = node as Element;
-  if (SKIP.indexOf(el.tagName) !== -1) return;
   // A block that renders its own language (an English portfolio in an Arabic app) opts out.
   if (el.hasAttribute('data-no-translate')) return;
-  if (translateJoined(el, lang)) return;
+  // Attributes first: a textarea is skipped below because its child text is the
+  // value the user typed, but its placeholder is still interface copy.
   for (let i = 0; i < ATTRS.length; i++) {
     const value = el.getAttribute(ATTRS[i]);
     if (!value) continue;
     const next = lang === 'ar' ? toArabic(value) : toEnglish(value);
     if (next !== null && next !== value) el.setAttribute(ATTRS[i], next);
   }
+  if (SKIP.indexOf(el.tagName) !== -1) return;
+  if (translateJoined(el, lang)) return;
   const kids = el.childNodes;
   for (let i = 0; i < kids.length; i++) walk(kids[i], lang);
 }

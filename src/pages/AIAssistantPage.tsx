@@ -234,7 +234,7 @@ export function AIAssistantPage() {
         <div className="mb-6 p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-sm">
           <p className="font-semibold">Gemini API key not configured</p>
           <p className="mt-1 text-xs">
-            Configure <code className="font-code">GEMINI_API_KEY</code> in your server <strong>environment variables</strong> or <code className="font-code">.env</code> file to run live generation.
+            Set GEMINI_API_KEY in your server environment variables or .env file to run live generation.
           </p>
         </div>
       )}
@@ -322,7 +322,7 @@ export function AIAssistantPage() {
                   rows={4}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="DEPI graduate, built 3 React + MongoDB apps, interested in cloud systems..."
+                  placeholder="خريج DEPI، بنيت ٣ تطبيقات React وMongoDB، ومهتم بأنظمة السحابة..."
                   className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                 />
               </div>

@@ -429,3 +429,202 @@ Object.assign(AR, {
   'Project image must be 4 MB or smaller.': 'صورة المشروع يجب أن تكون ٤ ميجا أو أقل.',
   'Project title is required.': 'اسم المشروع مطلوب.',
 });
+
+// Dashboard screens that had no Arabic at all (writing assistant, overview,
+// GitHub import, guided start, profile editor, projects, skills, settings,
+// customize) plus the shared bits they use.
+Object.assign(AR, {
+  // Writing assistant
+  'Improve Project Description': 'تحسين وصف المشروع',
+  'Select Existing Project': 'اختر مشروعاً موجوداً',
+  'Technologies': 'التقنيات',
+  'Draft Description': 'الوصف المبدئي',
+  'Paste rough notes or your current project summary...': 'الصق ملاحظاتك أو ملخص مشروعك الحالي...',
+  'Rewrite Content Professionally': 'إعادة صياغة المحتوى باحترافية',
+  'Polish work experience, internship summaries, or technical achievements into clear active-voice copy.':
+    'حوّل خبرتك العملية أو ملخصات التدريب أو إنجازاتك التقنية إلى نص واضح ومباشر.',
+  'Role or Section Context': 'الوظيفة أو سياق القسم',
+  'e.g. Backend Engineering Intern at NileCloud': 'مثال: متدرب هندسة واجهات خلفية في NileCloud',
+  'Draft Content to Rewrite': 'النص المبدئي المطلوب إعادة صياغته',
+  'Paste your rough notes or bullet points...': 'الصق ملاحظاتك أو نقاطك...',
+  'Recommend Relevant Skills': 'اقترح مهارات مناسبة',
+  'Analyzes your current skill matrix and projects to suggest complementary capabilities.':
+    'يحلّل مهاراتك ومشاريعك الحالية ليقترح مهارات مكمّلة.',
+  'Target Engineering Role': 'الوظيفة الهندسية المستهدفة',
+  'Generate Portfolio SEO': 'إنشاء بيانات SEO للبورتفوليو',
+  'Generates a search-optimized page title, meta description, and keyword list for your public portfolio page.':
+    'ينشئ عنوان صفحة ووصف ميتا وكلمات مفتاحية محسّنة لمحركات البحث لصفحة بورتفوليو العامة.',
+  'Optional Specialty or Region Keywords': 'كلمات مفتاحية اختيارية للتخصص أو المنطقة',
+  'e.g. Cairo, TypeScript, Cloud Engineering': 'مثال: القاهرة، TypeScript، هندسة السحابة',
+  'Generating...': 'جارٍ الإنشاء...',
+  'Your generated About Me copy will appear here. You can edit any sentence before saving it to your profile.':
+    'ستظهر نبذتك المولدة هنا. يمكنك تعديل أي جملة قبل حفظها في ملفك.',
+  'Rewritten Project Summary (Editable)': 'ملخص المشروع بعد إعادة الصياغة (قابل للتعديل)',
+  'Your improved project description will appear here for review and editing.':
+    'سيظهر وصف مشروعك المحسّن هنا للمراجعة والتعديل.',
+  'Polished Content (Editable)': 'المحتوى المصقول (قابل للتعديل)',
+  'Your professionally rewritten text will appear here for editing and copying.':
+    'سيظهر النص المعاد صياغته هنا للتعديل والنسخ.',
+  'Copy Rewritten Text': 'انسخ النص المعاد صياغته',
+  'Save to Selected Project': 'حفظ في المشروع المحدد',
+  'Recommended Skills': 'المهارات المقترحة',
+  'Run the recommender to generate targeted skill suggestions you can add with one click.':
+    'شغّل المقترح لتحصل على مهارات مناسبة تضيفها بضغطة واحدة.',
+  'Added': 'تمت الإضافة',
+  'Editable SEO Metadata': 'بيانات SEO القابلة للتعديل',
+  'SEO Page Title': 'عنوان صفحة SEO',
+  'Save SEO Metadata': 'حفظ بيانات SEO',
+  'Gemini API key not configured': 'مفتاح Gemini API غير مُهيأ',
+  'Gemini API key required': 'مطلوب مفتاح Gemini API',
+  'Set GEMINI_API_KEY in your server environment variables or .env file to run live generation.':
+    'اضبط GEMINI_API_KEY في متغيرات بيئة السيرفر أو ملف .env لتشغيل التوليد المباشر.',
+
+  // Shared dashboard bits
+  'Updating...': 'جارٍ التحديث...',
+  'Uploading...': 'جارٍ الرفع...',
+  'Saved': 'تم الحفظ',
+  'Draft Mode': 'وضع المسودة',
+  'Preview Draft': 'معاينة المسودة',
+  'Publish Live': 'انشر الآن',
+  'Publish Now': 'انشر الآن',
+  'Expand Setup': 'توسيع الإعداد',
+  'Profile portrait': 'الصورة الشخصية',
+  'Profile avatar': 'الصورة الشخصية',
+  'Upload Photo': 'ارفع صورة',
+  'Updated:': 'تم التحديث:',
+  'Certification': 'شهادة',
+  'Desktop viewport': 'معاينة سطح المكتب',
+  'Tablet viewport': 'معاينة التابلت',
+  'Mobile viewport': 'معاينة الموبايل',
+  'Applying...': 'جارٍ التطبيق...',
+  'Connecting...': 'جارٍ الاتصال...',
+  'Checking your session...': 'بنراجع جلستك...',
+  'The server did not answer': 'السيرفر ما ردّش',
+  'Your session is untouched. Try again in a moment.': 'جلستك كما هي. جرّب تاني بعد لحظة.',
+  'Try again': 'جرّب تاني',
+  'Close navigation': 'إغلاق التنقل',
+  'Open navigation': 'فتح التنقل',
+  'Go back': 'رجوع',
+
+  // GitHub import
+  'Already in Portfolio': 'موجود في البورتفوليو',
+  'Fork': 'متفرّع',
+  'Source': 'أصلي',
+  'Browse public GitHub username (e.g. vercel)': 'استعرض اسم مستخدم GitHub عام (مثل vercel)',
+  'Disconnect': 'إلغاء الربط',
+  'Importing...': 'جارٍ الاستيراد...',
+  'No repository description provided.': 'لا يوجد وصف لهذا المستودع.',
+  'Refresh My Repos': 'حدّث مستودعاتي',
+
+  // Settings
+  'Change Password': 'تغيير كلمة المرور',
+  'Current Password': 'كلمة المرور الحالية',
+  'Update Password': 'تحديث كلمة المرور',
+  'Update your email/password credentials.': 'حدّث بيانات البريد الإلكتروني وكلمة المرور.',
+  'Unlink GitHub': 'إلغاء ربط GitHub',
+  'Local Persistent Store': 'مخزن محلي دائم',
+  'Needs Credentials': 'يحتاج بيانات اعتماد',
+
+  // Guided start
+  'Building...': 'جارٍ الإنشاء...',
+  'Open my portfolio': 'افتح بورتفوليو',
+  'View and download my CV': 'اعرض سيرتي وحمّلها',
+  'Your portfolio is live and your CV is ready.': 'بورتفوليو بقى منشور وسيرتك جاهزة.',
+  'City, Country': 'المدينة، البلد',
+  'Company': 'الشركة',
+  'Degree': 'الدرجة العلمية',
+  'Field': 'التخصص',
+  'Project name': 'اسم المشروع',
+  'GitHub link': 'رابط GitHub',
+  'Live link': 'رابط مباشر',
+  'Role': 'الوظيفة',
+  'University / school': 'الجامعة / المدرسة',
+  'Your name as it should appear': 'اسمك كما تريد أن يظهر',
+  'What you did.': 'ما قمت به.',
+  'What it does and what you built.': 'ما يفعله وما بنيته.',
+  'Two or three sentences about what you build and what you are learning.':
+    'جملتان أو ثلاث عمّا تبنيه وما تتعلمه.',
+  'End (2025 or Present)': 'النهاية (2025 أو حتى الآن)',
+  'Start (2024)': 'البداية (2024)',
+  'Remove project': 'احذف المشروع',
+  'Remove skill': 'احذف المهارة',
+
+  // Profile editor
+  'Add accredited certifications (e.g. CCNA, AWS, DEPI) and attach PDF or image proof so visitors can view them directly.':
+    'أضف شهادات معتمدة (مثل CCNA أو AWS أو DEPI) وأرفق ملف PDF أو صورة كإثبات ليراها الزوار مباشرة.',
+  'Add your university degree, DEPI training track, or engineering certifications.':
+    'أضف درجتك الجامعية أو مسار تدريب DEPI أو شهاداتك الهندسية.',
+  'Cairo, Egypt': 'القاهرة، مصر',
+  'Certification Name (e.g. Cisco CCNA)': 'اسم الشهادة (مثل Cisco CCNA)',
+  'Credential ID (optional)': 'رقم الشهادة (اختياري)',
+  'Degree / Program': 'الدرجة / البرنامج',
+  'End (e.g. 2025-01)': 'النهاية (مثل 2025-01)',
+  'End Year': 'سنة النهاية',
+  'Field of Study': 'مجال الدراسة',
+  'Honors, coursework, or capstone summary...': 'التقديرات أو المقررات أو ملخص مشروع التخرج...',
+  'Institution (e.g. Cairo University)': 'الجهة التعليمية (مثل جامعة القاهرة)',
+  'Issue Date (e.g. 2025-01)': 'تاريخ الإصدار (مثل 2025-01)',
+  'Issuing Organization (e.g. Cisco)': 'الجهة المانحة (مثل Cisco)',
+  'Key achievements and technical contributions...': 'أهم الإنجازات والمساهمات التقنية...',
+  'No experience entries yet. Add internships, freelance roles, or engineering positions.':
+    'لا توجد خبرات بعد. أضف تدريباً أو عملاً حراً أو وظيفة هندسية.',
+  'Remove certification': 'احذف الشهادة',
+  'Remove education': 'احذف التعليم',
+  'Remove experience': 'احذف الخبرة',
+  'Role (e.g. Backend Engineer)': 'الوظيفة (مثل Backend Engineer)',
+  'Senior Full-Stack Engineer': 'مهندس Full-Stack أول',
+  'Start (e.g. 2023-05)': 'البداية (مثل 2023-05)',
+  'Start Year': 'سنة البداية',
+  'Summarize your engineering background, specialization, and impact...':
+    'لخّص خلفيتك الهندسية وتخصصك وأثرك...',
+  'Verification URL (optional)': 'رابط التحقق (اختياري)',
+
+  // Skills
+  'Edit Skill': 'تعديل المهارة',
+  'Update Skill': 'تحديث المهارة',
+  'No skills added yet': 'لا توجد مهارات مضافة بعد',
+  'Add your languages, frameworks, and tools using the form on the left, or get suggestions.':
+    'أضف لغاتك وأطر عملك وأدواتك من النموذج على اليسار، أو اطلب اقتراحات.',
+  'e.g. TypeScript, MongoDB, Docker': 'مثال: TypeScript، MongoDB، Docker',
+
+  // Customize
+  'Concise summary for search engines...': 'ملخص موجز لمحركات البحث...',
+  'Custom accent color': 'لون تمييز مخصص',
+  'Your Name — Software Engineer': 'اسمك — مهندس برمجيات',
+
+  // Public portfolio chrome
+  'This developer portfolio is either unpublished or does not exist.':
+    'هذا البورتفوليو إما غير منشور أو غير موجود.',
+  'Translating...': 'جارٍ الترجمة...',
+  'Machine translation': 'ترجمة آلية',
+  'Portfolio language': 'لغة البورتفوليو',
+});
+
+// Most specific first: the project row joins source, featured flag and stack
+// into one text node, so the generic patterns below must not run first.
+AR_PATTERNS.unshift(
+  ['^Custom Project · Featured · (.+)$', 'مشروع مخصص · مميز · $1'],
+  ['^GitHub Import · Featured · (.+)$', 'استيراد GitHub · مميز · $1'],
+  ['^GitHub Import · (.+)$', 'استيراد GitHub · $1'],
+);
+
+AR_PATTERNS.push(
+  ['^Connected as @(.+)\\.$', 'متصل باسم @$1.'],
+  ['^Connected via OAuth as @(.+)\\. Independent from your sign-in method\\.$', 'متصل عبر OAuth باسم @$1. مستقل عن طريقة تسجيل دخولك.'],
+  ['^Open (.+) on GitHub$', 'افتح $1 على GitHub'],
+  ['^Delete (.+)$', 'حذف $1'],
+  ['^Edit (.+)$', 'تعديل $1'],
+  ['^Select color (.+)$', 'اختر اللون $1'],
+);
+
+Object.assign(AR, {
+  'Edit Project': 'تعديل المشروع',
+  'Delete portfolio': 'احذف البورتفوليو',
+  'Hide Setup': 'إخفاء الإعداد',
+});
+
+Object.assign(AR, {
+  'Continue with Google': 'المتابعة باستخدام Google',
+  'Continue with GitHub': 'المتابعة باستخدام GitHub',
+  'or continue with email': 'أو تابع بالبريد الإلكتروني',
+});
