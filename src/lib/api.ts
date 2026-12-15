@@ -97,7 +97,8 @@ export async function apiRequest<T>(
       !path.startsWith('/api/auth/login') &&
       !path.startsWith('/api/auth/register')
     ) {
-      setInMemoryToken(null);
+      // Keep the cached token: the server may still honour the session cookie,
+      // and only /api/auth/me may declare someone signed out.
       onUnauthorizedHandler?.();
     }
     const raw = typeof parsed['error'] === 'string' ? parsed['error'] : '';
