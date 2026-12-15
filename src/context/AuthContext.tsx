@@ -7,7 +7,13 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { apiRequest, getInMemoryToken, setInMemoryToken, setOnUnauthorized } from '../lib/api.ts';
+import {
+  apiRequest,
+  getInMemoryToken,
+  isGatewayError,
+  setInMemoryToken,
+  setOnUnauthorized,
+} from '../lib/api.ts';
 import type { ProvidersStatus, PublicUser } from '../types.ts';
 
 /**
@@ -44,8 +50,10 @@ const DEFAULT_PROVIDERS_STATUS: ProvidersStatus = {
 };
 
 // A cold serverless function or a sleeping database can fail the first request
-// of a visit. Waiting and asking again is cheaper than signing someone out.
-const RETRY_DELAYS_MS = [800, 1800];
+// of a visit, and the database handshake alone can take ten seconds. Waiting and
+// asking again is cheaper than showing someone an error they cannot act on.
+const RETRY_DELAYS_MS = [700, 1500, 3000, 5000];
+const GATEWAY_RETRY_DELAYS_MS = [1000, 2500];
 
 type SessionCheck =
   | { kind: 'user'; token: string; user: PublicUser }
@@ -105,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshSession = useCallback(() => verifySession(2), [verifySession]);
   const retrySession = useCallback(() => {
     setStatus((previous) => (previous === 'signed-in' ? previous : 'checking'));
-    return verifySession(3);
+    return verifySession(5);
   }, [verifySession]);
 
   useEffect(() => {
@@ -158,10 +166,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [verifySession]);
 
   const loginWithEmail = async (email: string, password: string): Promise<PublicUser> => {
-    const data = await apiRequest<{ token: string; user: PublicUser }>('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
+    let data: { token: string; user: PublicUser } | null = null;
+    for (let attempt = 0; attempt <= GATEWAY_RETRY_DELAYS_MS.length; attempt += 1) {
+      if (attempt > 0) await wait(GATEWAY_RETRY_DELAYS_MS[attempt - 1]);
+      try {
+        data = await apiRequest<{ token: string; user: PublicUser }>('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        });
+        break;
+      } catch (err) {
+        if (!isGatewayError(err) || attempt === GATEWAY_RETRY_DELAYS_MS.length) throw err;
+      }
+    }
+    if (!data) throw new Error('Unable to sign in right now. Please try again.');
     setInMemoryToken(data.token);
     setUser(data.user);
     setStatus('signed-in');
@@ -173,10 +191,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     email: string,
     password: string,
   ): Promise<PublicUser> => {
-    const data = await apiRequest<{ token: string; user: PublicUser }>('/api/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({ fullName, email, password }),
-    });
+    let data: { token: string; user: PublicUser };
+    try {
+      data = await apiRequest<{ token: string; user: PublicUser }>('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ fullName, email, password }),
+      });
+    } catch (err) {
+      // A gateway error means the answer never came back, so the account may or
+      // may not exist. Signing in with the same details settles it without ever
+      // telling a brand-new person that their own new email is already taken.
+      if (!isGatewayError(err)) throw err;
+      try {
+        data = await apiRequest<{ token: string; user: PublicUser }>('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        });
+      } catch {
+        throw err;
+      }
+    }
     setInMemoryToken(data.token);
     setUser(data.user);
     setStatus('signed-in');
