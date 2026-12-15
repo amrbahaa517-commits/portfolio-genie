@@ -41,7 +41,7 @@ export function LoginPage() {
       await loginWithEmail(email, password);
       navigate(destination, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in.');
+      setError(err instanceof Error ? err.message : language === 'ar' ? 'مش قادرين نسجّل دخولك.' : 'Unable to sign in.');
     } finally {
       setSubmitting(false);
     }
@@ -58,7 +58,11 @@ export function LoginPage() {
     if (authed) {
       navigate(destination, { replace: true });
     } else {
-      setError('Authentication completed, but session could not be verified. Please allow third-party cookies or try again.');
+      setError(
+        language === 'ar'
+          ? 'تم الدخول، بس مش قادرين نتأكد من الجلسة. اسمح بالكوكيز وجرّب تاني.'
+          : 'Authentication completed, but session could not be verified. Please allow third-party cookies or try again.',
+      );
     }
   };
 
