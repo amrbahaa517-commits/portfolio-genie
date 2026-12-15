@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { ensureUserWorkspace, repo } from '../db/repository.ts';
-import { isMongoConnected } from '../db/database.ts';
+import { getDatabaseMode } from '../db/database.ts';
 import {
   AUTH_COOKIE_NAME,
   AUTH_COOKIE_OPTIONS,
@@ -32,7 +32,7 @@ authRouter.get('/api/auth/providers-status', (_req, res) => {
     googleConfigured: Boolean(process.env['GOOGLE_CLIENT_ID'] && process.env['GOOGLE_CLIENT_SECRET']),
     githubConfigured: Boolean(process.env['GITHUB_CLIENT_ID'] && process.env['GITHUB_CLIENT_SECRET']),
     geminiConfigured: Boolean(process.env['GEMINI_API_KEY']),
-    databaseMode: isMongoConnected() ? 'mongodb' : 'local',
+    databaseMode: getDatabaseMode(),
   });
 });
 
