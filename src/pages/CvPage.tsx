@@ -14,12 +14,12 @@ interface CvPayload {
 }
 
 export function CvPage() {
-  const { language } = useLanguage();
+  const { language, setLanguageTransient } = useLanguage();
   const isAr = language === 'ar';
   // Arabic content falls back to the primary text per field.
   const tr = (en?: string, ar?: string) => (isAr && ar && ar.trim() ? ar : (en ?? ''));
   const { slug = '' } = useParams();
-  const { setLanguage } = useLanguage();
+
 
   // The CV follows the language the visitor picked on the public page, including
   // the machine-translated ones.
@@ -31,16 +31,16 @@ export function CvPage() {
       saved = 'en';
     }
     if (saved === 'ar') {
-      setLanguage('ar');
+      setLanguageTransient('ar');
       return;
     }
-    setLanguage('en');
+    setLanguageTransient('en');
     if (saved === 'en' || !slug) return;
     const timer = setTimeout(() => {
       translatePage(saved, slug).catch(() => undefined);
     }, 900);
     return () => clearTimeout(timer);
-  }, [slug, setLanguage]);
+  }, [slug, setLanguageTransient]);
 
   const [data, setData] = useState<CvPayload | null>(null);
   const [error, setError] = useState('');
