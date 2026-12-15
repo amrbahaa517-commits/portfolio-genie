@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Check, KeyRound, Link2, ShieldCheck, Unlink } from 'lucide-react';
+import { Check, KeyRound, ShieldCheck, Unlink } from 'lucide-react';
 import { DashboardLayout } from '../components/DashboardLayout.tsx';
 import { OAuthButton } from '../components/OAuthButtons.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
@@ -7,7 +7,7 @@ import { apiRequest } from '../lib/api.ts';
 import type { PublicUser } from '../types.ts';
 
 export function SettingsPage() {
-  const { user, refreshSession, setUser, providersStatus } = useAuth();
+  const { user, refreshSession, setUser } = useAuth();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
@@ -57,8 +57,6 @@ export function SettingsPage() {
     await refreshSession();
     setSuccessMsg('Account provider linked successfully.');
   };
-
-  const origin = window.location.origin;
 
   return (
     <DashboardLayout title="Account & Security Settings" breadcrumb="Dashboard / Settings">
@@ -204,22 +202,6 @@ export function SettingsPage() {
           </form>
         </section>
 
-        {/* OAuth Callback Reference */}
-        <section className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-          <div className="flex items-center gap-2">
-            <Link2 className="w-4 h-4 text-blue-600" />
-            <h2 className="text-sm font-semibold">OAuth Callback URLs & Runtime Environment</h2>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Database Mode: <strong className="text-slate-900 dark:text-slate-100">{providersStatus.databaseMode === 'mongodb' ? 'MongoDB (Mongoose)' : 'Local Persistent Store'}</strong> ·
-            Google OAuth: <strong className="text-slate-900 dark:text-slate-100">{providersStatus.googleConfigured ? 'Configured' : 'Needs Credentials'}</strong> ·
-            GitHub OAuth: <strong className="text-slate-900 dark:text-slate-100">{providersStatus.githubConfigured ? 'Configured' : 'Needs Credentials'}</strong>
-          </p>
-          <div className="space-y-2 text-xs font-code bg-slate-50 dark:bg-slate-950 p-4 rounded-lg border border-slate-200 dark:border-slate-800 overflow-x-auto">
-            <p>Google Redirect URI: {origin}/auth/google/callback</p>
-            <p>GitHub Redirect URI: {origin}/auth/github/callback</p>
-          </div>
-        </section>
       </div>
     </DashboardLayout>
   );
