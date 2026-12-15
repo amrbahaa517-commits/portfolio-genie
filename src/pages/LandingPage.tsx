@@ -43,7 +43,7 @@ export function LandingPage() {
               to={user ? '/dashboard/generate' : '/signup'}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
-              {isAr ? 'توليد البورتفوليو بالذكاء الاصطناعي' : 'AI Portfolio Studio'}
+              {isAr ? 'استوديو البورتفوليو' : 'Portfolio Studio'}
             </Link>
             <Link
               to={user ? '/dashboard' : '/login'}
@@ -119,7 +119,7 @@ export function LandingPage() {
               onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900"
             >
-              {isAr ? 'توليد البورتفوليو بالذكاء الاصطناعي' : 'AI Portfolio Studio'}
+              {isAr ? 'استوديو البورتفوليو' : 'Portfolio Studio'}
             </Link>
             <Link
               to={user ? '/dashboard' : '/login'}
@@ -164,8 +164,8 @@ export function LandingPage() {
               </h1>
               <p className="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
                 {isAr
-                  ? 'ارفع سيرتك الذاتية وصورتك الشخصية أو استورد مشاريع GitHub مباشرة، ودع الذكاء الاصطناعي ينشئ موقعك التفاعلي بالكامل باللغتين العربية والإنجليزية مجاناً.'
-                  : 'Upload your CV and photo or import GitHub repositories, refine every section alongside an AI copilot, and publish a dynamic bilingual developer portfolio with zero paywalls.'}
+                  ? 'ارفع سيرتك الذاتية وصورتك الشخصية أو استورد مشاريع GitHub مباشرة، وحسّن كل قسم من خلال محادثة مباشرة، وانشر موقعك التفاعلي بالكامل باللغتين العربية والإنجليزية مجاناً.'
+                  : 'Upload your CV and photo or import GitHub repositories, refine every section in a live chat panel, and publish a dynamic bilingual developer portfolio with zero paywalls.'}
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -174,7 +174,7 @@ export function LandingPage() {
                   className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>{user ? (isAr ? 'توليد البورتفوليو بالذكاء الاصطناعي' : 'Generate Portfolio with AI') : (isAr ? 'أنشئ بورتفوليوك الآن' : 'Build Your Portfolio')}</span>
+                  <span>{user ? (isAr ? 'أنشئ البورتفوليو' : 'Generate Portfolio') : (isAr ? 'أنشئ بورتفوليوك الآن' : 'Build Your Portfolio')}</span>
                   {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                 </Link>
                 <Link
@@ -210,8 +210,8 @@ export function LandingPage() {
               <p className="text-sm font-semibold mt-1">{isAr ? 'البريد، Google و GitHub' : 'Email, Google & GitHub'}</p>
             </div>
             <div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{isAr ? 'توليد بالذكاء الاصطناعي' : 'AI CV Builder'}</p>
-              <p className="text-sm font-semibold mt-1">{isAr ? 'رفع CV + محادثة ذكية' : 'CV Upload + Chat Copilot'}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{isAr ? 'توليد السيرة' : 'CV Builder'}</p>
+              <p className="text-sm font-semibold mt-1">{isAr ? 'رفع CV + محادثة' : 'CV Upload + Portfolio Chat'}</p>
             </div>
             <div>
               <p className="text-xs text-slate-500 dark:text-slate-400">{isAr ? 'التجربة البصرية' : 'Motion & Bilingual'}</p>
@@ -244,7 +244,7 @@ export function LandingPage() {
               <div className="lg:col-span-7 p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-6">
                 <div>
                   <p className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                    {isAr ? '01. استوديو التوليد وGitHub' : '01. AI Generation & GitHub Sync'}
+                    {isAr ? '01. توليد البورتفوليو ومزامنة GitHub' : '01. Portfolio Generation & GitHub Sync'}
                   </p>
                   <h3 className="font-display text-xl font-semibold mt-2">
                     {isAr
@@ -270,7 +270,7 @@ export function LandingPage() {
               <div className="lg:col-span-5 flex flex-col gap-6">
                 <div className="p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex-1">
                   <p className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                    {isAr ? '02. المساعد الذكي التفاعلي' : '02. AI Portfolio Copilot'}
+                    {isAr ? '02. مساعد كتابة البورتفوليو' : '02. Portfolio Writing Assistant'}
                   </p>
                   <h3 className="font-display text-xl font-semibold mt-2">
                     {isAr
@@ -279,8 +279,8 @@ export function LandingPage() {
                   </h3>
                   <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                     {isAr
-                      ? 'اطلب من المساعد الذكي تعديل الألوان أو المهارات أو إضافة مشاريع وشهادات مثل CCNA ومشاهدة التحديث فوراً في المعاينة الحية.'
-                      : 'Ask the copilot to refine narratives, update theme colors, add skills or projects, or attach certification PDFs right beside your live preview.'}
+                      ? 'اطلب من المساعد تعديل الألوان أو المهارات أو إضافة مشاريع وشهادات مثل CCNA ومشاهدة التحديث فوراً في المعاينة الحية.'
+                      : 'Ask the assistant to refine narratives, update theme colors, add skills or projects, or attach certification PDFs right beside your live preview.'}
                   </p>
                   <ul className="mt-5 space-y-2 text-sm text-slate-700 dark:text-slate-300">
                     <li className="flex items-center gap-2">
@@ -334,7 +334,7 @@ export function LandingPage() {
                 to={user ? '/dashboard/generate' : '/signup'}
                 className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
               >
-                {isAr ? 'أنشئ بورتفوليوك بالذكاء الاصطناعي ←' : 'Generate yours with AI →'}
+                {isAr ? 'أنشئ بورتفوليوك الآن ←' : 'Build yours now →'}
               </Link>
             </div>
 

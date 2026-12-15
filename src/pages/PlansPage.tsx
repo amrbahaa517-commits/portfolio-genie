@@ -16,14 +16,14 @@ export function PlansPage() {
         'كل القوالب والتخصيص والوضع الداكن',
         'نسخة عربية وإنجليزية وصفحة سيرة PDF',
         'استيراد مستودعات GitHub',
-        'مساعد الكتابة الذكي داخل اللوحة',
+        'مساعد الكتابة داخل اللوحة',
       ]
     : [
         'A published portfolio on your own link',
         'All templates, customization and dark mode',
         'Arabic and English versions plus a CV/PDF page',
         'GitHub repository import',
-        'The AI writing assistant inside the dashboard',
+        'The writing assistant inside the dashboard',
       ];
 
   const proPoints = isAr

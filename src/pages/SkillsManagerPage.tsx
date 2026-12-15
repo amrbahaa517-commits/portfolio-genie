@@ -202,7 +202,7 @@ export function SkillsManagerPage() {
             <div className="p-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
               <p className="text-sm font-medium">No skills added yet</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Add your languages, frameworks, and tools using the form on the left, or get AI suggestions.
+                Add your languages, frameworks, and tools using the form on the left, or get suggestions.
               </p>
             </div>
           ) : (

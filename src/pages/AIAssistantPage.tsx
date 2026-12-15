@@ -143,7 +143,7 @@ export function AIAssistantPage() {
         setSeoKeywords(res.seo.keywords.join(', '));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'AI generation failed.');
+      setError(err instanceof Error ? err.message : 'Generation failed.');
     } finally {
       setGenerating(false);
     }
@@ -229,12 +229,12 @@ export function AIAssistantPage() {
   };
 
   return (
-    <DashboardLayout title="AI Writing Assistant" breadcrumb="Dashboard / AI Assistant">
+    <DashboardLayout title="Writing Assistant" breadcrumb="Dashboard / Writing Assistant">
       {!providersStatus.geminiConfigured && (
         <div className="mb-6 p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-sm">
           <p className="font-semibold">Gemini API key not configured</p>
           <p className="mt-1 text-xs">
-            Configure <code className="font-code">GEMINI_API_KEY</code> in your server <strong>environment variables</strong> or <code className="font-code">.env</code> file to run live AI generation.
+            Configure <code className="font-code">GEMINI_API_KEY</code> in your server <strong>environment variables</strong> or <code className="font-code">.env</code> file to run live generation.
           </p>
         </div>
       )}
@@ -468,7 +468,7 @@ export function AIAssistantPage() {
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-60 cursor-pointer"
           >
             {generating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Bot className="w-4 h-4" />}
-            <span>{generating ? 'Generating...' : 'Generate with AI'}</span>
+            <span>{generating ? 'Generating...' : 'Generate'}</span>
           </button>
         </div>
 

@@ -44,7 +44,7 @@ const NAV_ITEMS = [
   { to: '/dashboard/profile', labelEn: 'Profile Editor', labelAr: 'تعديل الملف', icon: UserCircle, end: false },
   { to: '/dashboard/skills', labelEn: 'Skills Manager', labelAr: 'المهارات', icon: Code2, end: false },
   { to: '/dashboard/projects', labelEn: 'Projects', labelAr: 'المشاريع', icon: FolderGit2, end: false },
-  { to: '/dashboard/ai', labelEn: 'AI Assistant', labelAr: 'مساعد الذكاء الاصطناعي', icon: Bot, end: false },
+  { to: '/dashboard/ai', labelEn: 'Writing Assistant', labelAr: 'مساعد الكتابة', icon: Bot, end: false },
   { to: '/dashboard/github', labelEn: 'GitHub Import', labelAr: 'استيراد GitHub', icon: Github, end: false },
   { to: '/dashboard/templates', labelEn: 'Templates', labelAr: 'القوالب', icon: LayoutTemplate, end: false },
   { to: '/dashboard/customize', labelEn: 'Customize', labelAr: 'التخصيص', icon: Palette, end: false },

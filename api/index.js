@@ -2207,21 +2207,21 @@ aiRouter.post("/api/ai/generate", requireAuth, async (req, res) => {
       });
       return;
     }
-    res.status(400).json({ error: "Unsupported AI task requested." });
+    res.status(400).json({ error: "Unsupported generation task requested." });
   } catch (err) {
     console.error("Gemini AI error:", err);
-    const message = err instanceof Error ? err.message : "AI generation failed";
+    const message = err instanceof Error ? err.message : "Generation failed";
     if (message.includes("API_KEY_INVALID") || message.includes("PERMISSION_DENIED")) {
       res.status(403).json({
-        error: "Gemini API key is invalid or unauthorized. Please verify GEMINI_API_KEY in Settings > Secrets."
+        error: "The generation service is not configured correctly. Please check GEMINI_API_KEY in the server environment."
       });
       return;
     }
     if (message.includes("RESOURCE_EXHAUSTED")) {
-      res.status(429).json({ error: "Gemini API quota exceeded. Please try again shortly." });
+      res.status(429).json({ error: "The generation service is at capacity. Please try again shortly." });
       return;
     }
-    res.status(500).json({ error: `AI generation failed: ${message}` });
+    res.status(500).json({ error: `Generation failed: ${message}` });
   }
 });
 function normalizeCvMimeType(mimeType, fileName) {
@@ -2263,7 +2263,7 @@ aiRouter.post("/api/ai/generate-portfolio", requireAuth, async (req, res) => {
   const ai = getGeminiClient();
   if (!ai) {
     res.status(503).json({
-      error: "GEMINI_API_KEY is not configured. Add your Gemini API key in Settings > Secrets (or .env) to enable AI portfolio generation.",
+      error: "GEMINI_API_KEY is not configured. Add your Gemini API key in Settings > Secrets (or .env) to enable portfolio generation.",
       missingKey: true
     });
     return;
@@ -2681,20 +2681,20 @@ ${cvDecodedText}` : ""
     });
   } catch (err) {
     console.error("Portfolio generation error:", err);
-    const message = err instanceof Error ? err.message : "AI portfolio generation failed";
+    const message = err instanceof Error ? err.message : "Portfolio generation failed";
     if (message.includes("API_KEY_INVALID") || message.includes("PERMISSION_DENIED")) {
       res.status(403).json({
-        error: "Gemini API key is invalid or unauthorized. Please verify GEMINI_API_KEY in Settings > Secrets."
+        error: "The generation service is not configured correctly. Please check GEMINI_API_KEY in the server environment."
       });
       return;
     }
     if (message.includes("RESOURCE_EXHAUSTED")) {
-      res.status(429).json({ error: "Gemini API quota exceeded. Please try again shortly." });
+      res.status(429).json({ error: "The generation service is at capacity. Please try again shortly." });
       return;
     }
     if (message === "AI_UNREADABLE_RESPONSE") {
       res.status(502).json({
-        error: "The AI returned an unreadable portfolio. Please press Generate Portfolio again."
+        error: "The generated portfolio could not be read. Please press Generate Portfolio again."
       });
       return;
     }
@@ -3109,12 +3109,12 @@ ${transcript}
     const message = err instanceof Error ? err.message : "Chat failed";
     if (message.includes("API_KEY_INVALID") || message.includes("PERMISSION_DENIED")) {
       res.status(403).json({
-        error: "Gemini API key is invalid or unauthorized. Please verify GEMINI_API_KEY in Settings > Secrets."
+        error: "The generation service is not configured correctly. Please check GEMINI_API_KEY in the server environment."
       });
       return;
     }
     if (message.includes("RESOURCE_EXHAUSTED")) {
-      res.status(429).json({ error: "Gemini API quota exceeded. Please try again shortly." });
+      res.status(429).json({ error: "The generation service is at capacity. Please try again shortly." });
       return;
     }
     res.status(500).json({ error: `Portfolio chat failed: ${message}` });

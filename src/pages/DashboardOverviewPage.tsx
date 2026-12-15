@@ -178,7 +178,7 @@ export function DashboardOverviewPage() {
             </div>
           </div>
 
-          {/* Primary AI Portfolio Builder CTA */}
+          {/* Primary portfolio builder CTA */}
           <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-900/70 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5 min-w-0">
               <div className="p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 shrink-0">
@@ -299,7 +299,7 @@ export function DashboardOverviewPage() {
                 className="p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/60 transition-colors"
               >
                 <Bot className="w-5 h-5 text-blue-600" />
-                <h3 className="text-sm font-semibold mt-3">AI Writing Assistant</h3>
+                <h3 className="text-sm font-semibold mt-3">Writing Assistant</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Generate About Me bios, project summaries, skill ideas, and SEO metadata.
                 </p>

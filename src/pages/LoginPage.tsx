@@ -90,8 +90,8 @@ export function LoginPage() {
           </h1>
           <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
             {language === 'ar'
-              ? 'ادخل إلى محرر البورتفوليو وأدوات الذكاء الاصطناعي ومشاريع GitHub.'
-              : 'Access your portfolio editor, AI tools, and GitHub projects.'}
+              ? 'ادخل إلى محرر البورتفوليو ومساعد الكتابة ومشاريع GitHub.'
+              : 'Access your portfolio editor, writing assistant, and GitHub projects.'}
           </p>
 
           {error && (

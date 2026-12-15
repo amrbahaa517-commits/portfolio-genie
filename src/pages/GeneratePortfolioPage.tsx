@@ -115,7 +115,7 @@ function describeGenerationFailure(err: unknown): string {
     return 'انتهت الجلسة. سجّل الدخول تاني وبعدها اضغط زرار التوليد.';
   }
   if (status === 429 || /quota|rate limit|too many requests/i.test(raw)) {
-    return 'خدمة الذكاء الاصطناعي وصلت للحد المسموح مؤقتاً. استنى دقيقة واضغط زرار التوليد تاني.';
+    return 'خدمة التوليد وصلت للحد المسموح مؤقتاً. استنى دقيقة واضغط زرار التوليد تاني.';
   }
   if (
     status === 502 ||
@@ -123,7 +123,7 @@ function describeGenerationFailure(err: unknown): string {
     status === 504 ||
     /overload|busy|high demand|unavailable|try again in a few seconds|server was busy/i.test(raw)
   ) {
-    return 'خدمة الذكاء الاصطناعي مشغولة دلوقتي. الـ CV اللي رفعته لسه موجود فوق، اضغط زرار التوليد تاني بعد شوية ثواني.';
+    return 'خدمة التوليد مشغولة دلوقتي. الـ CV اللي رفعته لسه موجود فوق، اضغط زرار التوليد تاني بعد شوية ثواني.';
   }
   return 'حصلت مشكلة وأحنا بنولّد البورتفوليو، ومفيش حاجة اتغيرت في بياناتك. جرّب تاني بعد شوية، ولو المشكلة كملت كلّمني وأنا أظبطها.';
 }
@@ -167,7 +167,7 @@ export function GeneratePortfolioPage() {
     {
       id: 'welcome',
       role: 'model',
-      text: 'أهلاً بك! أنا مساعد البورتفوليو الذكي. تقدر ترفع صورتك والـ CV فوق وتولّد البورتفوليو، وبعدها تكلمني هنا لتعديل أي جزء مباشرة (تغيير القالب أو الألوان، تحسين النبذة، نقل الشهادات مثل CCNA لقسم الشهادات ورفع ملف الشهادة، أو إضافة مشاريع).',
+      text: 'أهلاً بك! أنا مساعد البورتفوليو. تقدر ترفع صورتك والـ CV فوق وتولّد البورتفوليو، وبعدها تكلمني هنا لتعديل أي جزء مباشرة (تغيير القالب أو الألوان، تحسين النبذة، نقل الشهادات مثل CCNA لقسم الشهادات ورفع ملف الشهادة، أو إضافة مشاريع).',
     },
   ]);
   const [chatInput, setChatInput] = useState('');
@@ -928,7 +928,7 @@ export function GeneratePortfolioPage() {
 
         {/* SIDE-BY-SIDE INTERACTIVE PORTFOLIO CHAT + LIVE PREVIEW */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          {/* LEFT: AI PORTFOLIO CHAT COPILOT */}
+          {/* LEFT: PORTFOLIO CHAT PANEL */}
           <section className="xl:col-span-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col h-[520px] xl:h-[680px]">
             <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -936,7 +936,7 @@ export function GeneratePortfolioPage() {
                   <Bot className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold">{isAr ? 'محادثة البورتفوليو الذكي' : 'AI Portfolio Chat'}</h2>
+                  <h2 className="text-sm font-semibold">{isAr ? 'محادثة البورتفوليو' : 'Portfolio Chat'}</h2>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     اطلب أي تعديل وسيُنفّذ مباشرة في البورتفوليو
                   </p>
