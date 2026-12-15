@@ -36,13 +36,17 @@ export function SessionRetryScreen({ onRetry }: { onRetry: () => void | Promise<
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 px-6">
       <div className="w-full max-w-md text-center">
-        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-          {language === 'ar' ? 'السيرفر مش راضي يرد' : 'The server did not answer'}
+        <div className="mx-auto h-8 w-8 rounded-full border-2 border-slate-200 dark:border-slate-800 border-t-blue-600 animate-spin" />
+        <h1 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
+          {language === 'ar' ? 'السيرفر لسه بيصحى' : 'The server is waking up'}
         </h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           {language === 'ar'
-            ? 'جلستك لسه زي ما هي. جرّب تاني بعد لحظة.'
-            : 'Your session is untouched. Try again in a moment.'}
+            ? 'ده بيحصل أول مرة في اليوم وبياخد كام ثانية. إحنا بنحاول لوحدنا تاني، مش محتاج تعمل حاجة.'
+            : 'This can happen the first time today and takes a few seconds. We are trying again on our own, so there is nothing you need to do.'}
+        </p>
+        <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-500">
+          {language === 'ar' ? 'جلستك زي ما هي.' : 'Your session is untouched.'}
         </p>
         <button
           type="button"
@@ -51,7 +55,7 @@ export function SessionRetryScreen({ onRetry }: { onRetry: () => void | Promise<
           }}
           className="mt-5 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg cursor-pointer"
         >
-          {language === 'ar' ? 'حاول تاني' : 'Try again'}
+          {language === 'ar' ? 'جرّب دلوقتي' : 'Try now'}
         </button>
       </div>
     </div>
