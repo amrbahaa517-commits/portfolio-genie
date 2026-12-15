@@ -124,14 +124,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [verifySession]);
 
   useEffect(() => {
+    // One endpoint answering 401 is not proof the session is gone: a stale cached
+    // token or a single failing route used to throw the person out of a session
+    // the server still honoured. Ask who is signed in and let /api/auth/me decide.
     setOnUnauthorized(() => {
-      setUser(null);
-      setStatus('signed-out');
+      void verifySession(2);
     });
     return () => {
       setOnUnauthorized(null);
     };
-  }, []);
+  }, [verifySession]);
 
   // A page restored from the back/forward cache keeps its old React state and
   // never re-runs the check above, so it can still believe nobody is signed in.
