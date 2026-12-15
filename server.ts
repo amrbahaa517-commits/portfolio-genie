@@ -3,7 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import cookieParser from 'cookie-parser';
-import { connectDatabase } from './server/db/database.ts';
+import {
+  connectDatabase,
+  ensureDatabase,
+  isDatabaseConfigured,
+  isMongoConnected,
+} from './server/db/database.ts';
 import { authRouter } from './server/routes/authRoutes.ts';
 import { profileRouter } from './server/routes/profileRoutes.ts';
 import { skillsRouter } from './server/routes/skillsRoutes.ts';
@@ -14,12 +19,47 @@ import { githubRouter } from './server/routes/githubRoutes.ts';
 import { aiRouter } from './server/routes/aiRoutes.ts';
 
 export async function createApp() {
-  await connectDatabase();
+  // Do not hold the whole app hostage to a cold database handshake: the local
+  // JSON store (dev, Docker) is loaded up front, and on a managed database the
+  // connection is opened in the background while the first request that needs
+  // data awaits it through the gate below.
+  if (isDatabaseConfigured()) {
+    void connectDatabase();
+  } else {
+    await connectDatabase();
+  }
 
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '15mb' }));
   app.use(cookieParser());
+
+  // Every request that needs data waits for the database instead of reading an
+  // empty fallback store. If it still cannot connect, answer 503 so the browser
+  // retries with the session it already has, rather than a 401 that would sign
+  // the person out for a server hiccup.
+  app.use(async (req, res, next) => {
+    if (req.path === '/api/health') {
+      next();
+      return;
+    }
+    if (!isDatabaseConfigured() || isMongoConnected()) {
+      next();
+      return;
+    }
+    let connected = false;
+    try {
+      connected = await ensureDatabase();
+    } catch {
+      connected = false;
+    }
+    if (connected) {
+      next();
+      return;
+    }
+    res.setHeader('Retry-After', '2');
+    res.status(503).json({ error: 'The server is starting up. Please try again in a moment.' });
+  });
 
   // Healthcheck for Docker & monitoring
   app.get('/api/health', (_req, res) => {
