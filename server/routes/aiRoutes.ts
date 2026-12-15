@@ -83,17 +83,44 @@ function parseAiJson(raw: string | undefined | null): Record<string, unknown> {
   }
 }
 
+// The platform kills a function at 60 seconds, and a killed request answers with
+// an HTML error page the browser cannot explain. Give the model a smaller budget
+// so the person gets a real sentence back, with the work they typed still there.
+const AI_BUDGET_MS = 42_000;
+const AI_MIN_ATTEMPT_MS = 4_000;
+
+function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('AI_TIMEOUT')), Math.max(ms, 1));
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
 async function generateContentWithRetry(
   ai: GoogleGenAI,
   params: Record<string, any>,
   attempts = 2,
+  budgetMs = AI_BUDGET_MS,
 ): Promise<any> {
+  const deadline = Date.now() + budgetMs;
+  const remaining = () => deadline - Date.now();
   let lastError: unknown = null;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    if (remaining() < AI_MIN_ATTEMPT_MS) break;
     try {
-      return await ai.models.generateContent(params as any);
+      return await withDeadline(ai.models.generateContent(params as any), remaining());
     } catch (err) {
       lastError = err;
+      if (err instanceof Error && err.message === 'AI_TIMEOUT') break;
       if (!isRetryableGeminiError(err)) throw err;
       console.warn(
         `Gemini ${String(params['model'])} attempt ${attempt} failed (${geminiErrorStatus(err) ?? 'unknown'}); retrying`,
@@ -103,10 +130,13 @@ async function generateContentWithRetry(
   }
   const fallbacks = GEMINI_MODEL_FALLBACKS[String(params['model'] ?? '')] ?? [];
   for (const model of fallbacks) {
+    if (remaining() < AI_MIN_ATTEMPT_MS) break;
     try {
       console.warn(`Gemini ${String(params['model'])} kept failing; retrying with ${model}`);
-      return await ai.models.generateContent({ ...params, model } as any);
+      return await withDeadline(ai.models.generateContent({ ...params, model } as any), remaining());
     } catch (err) {
+      lastError = err;
+      if (err instanceof Error && err.message === 'AI_TIMEOUT') break;
       if (!isRetryableGeminiError(err)) break;
     }
   }
@@ -488,6 +518,13 @@ aiRouter.post('/api/ai/generate', requireAuth, async (req: AuthenticatedRequest,
     }
     if (message.includes('RESOURCE_EXHAUSTED')) {
       res.status(429).json({ error: 'The generation service is at capacity. Please try again shortly.' });
+      return;
+    }
+    if (message === 'AI_TIMEOUT') {
+      res.status(503).json({
+        error: 'The writing assistant took too long to answer. Nothing you typed was lost - press Generate again.',
+        retryable: true,
+      });
       return;
     }
     res.status(500).json({ error: `Generation failed: ${message}` });
@@ -1102,6 +1139,13 @@ aiRouter.post('/api/ai/generate-portfolio', requireAuth, async (req: Authenticat
     if (message === 'AI_UNREADABLE_RESPONSE') {
       res.status(502).json({
         error: 'The generated portfolio could not be read. Please press Generate Portfolio again.',
+      });
+      return;
+    }
+    if (message === 'AI_TIMEOUT') {
+      res.status(503).json({
+        error: 'The writing assistant took too long to answer. Nothing you typed was lost - press Generate again.',
+        retryable: true,
       });
       return;
     }
