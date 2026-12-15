@@ -115,7 +115,7 @@ export async function ensureSeeded(user: UserRecord): Promise<void> {
   if (!portfolio) return;
   await SavedPortfolioModel.create({
     userId: user.id,
-    name: 'بورتفوليو 1',
+    name: 'Portfolio 1',
     slug: portfolio.slug,
     isPublished: portfolio.isPublished,
     templateId: portfolio.templateId,
@@ -142,7 +142,10 @@ export async function createSavedFromWorkingSet(
   if (!portfolio) return null;
   const count = await SavedPortfolioModel.countDocuments({ userId: user.id });
   const requestedName = (options.name || '').trim();
-  const name = requestedName || `بورتفوليو ${count + 1}`;
+  // A default name follows the language the portfolio is written in, so an English
+  // account never gets an Arabic name in its list.
+  const name =
+    requestedName || (options.language === 'ar' ? `بورتفوليو ${count + 1}` : `Portfolio ${count + 1}`);
   const slug = await uniqueSlug(`${portfolio.slug}-${count + 1}`);
   const doc = await SavedPortfolioModel.create({
     userId: user.id,

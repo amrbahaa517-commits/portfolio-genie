@@ -187,6 +187,13 @@ portfolioRouter.get('/api/public/portfolio/:slug', async (req, res) => {
         res.status(404).json({ error: 'This portfolio is unpublished or does not exist.' });
         return;
       }
+      // A saved row outlives the account if it was ever orphaned, so a deleted
+      // account's page must stop resolving here too.
+      const owner = await repo.users.findById(saved.userId);
+      if (!owner) {
+        res.status(404).json({ error: 'This portfolio is unpublished or does not exist.' });
+        return;
+      }
       const isPreviewSaved = String(req.query['preview'] || '') === '1';
       res.json({
         portfolio: {

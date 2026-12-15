@@ -180,7 +180,7 @@ export function PublicPortfolioPage() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Compact Public Utility Bar with Back & Language Switch */}
-      <div className="sticky top-0 z-40 px-4 sm:px-6 py-2.5 bg-white/90 dark:bg-slate-950/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+      <div className="sticky top-0 z-40 px-4 sm:px-6 py-2.5 bg-white/90 dark:bg-slate-950/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -202,7 +202,7 @@ export function PublicPortfolioPage() {
           </Link>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 ms-auto min-w-0">
           <a
             href={`/print/${encodeURIComponent(data.portfolio.slug)}?auto=1&lang=${viewLang === 'ar' ? 'ar' : 'en'}`}
             target="_blank"
@@ -233,7 +233,7 @@ export function PublicPortfolioPage() {
                   }).catch(() => undefined);
                 }
               }}
-              className="bg-transparent text-xs font-semibold cursor-pointer outline-none"
+              className="bg-transparent text-xs font-semibold cursor-pointer outline-none max-w-[8.5rem]"
               aria-label="Portfolio language"
             >
               <option value="en">English</option>

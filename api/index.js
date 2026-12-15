@@ -70,32 +70,94 @@ function getLocalStore() {
 function isMongoConnected() {
   return mongoConnected && mongoose.connection.readyState === 1;
 }
-async function connectDatabase() {
+function isDatabaseConfigured() {
+  return Boolean(process.env["MONGODB_URI"]?.trim());
+}
+function localFallbackAllowed() {
+  if (process.env["VERCEL"]) return false;
+  if (process.env["NODE_ENV"] === "production" && isDatabaseConfigured()) return false;
+  return true;
+}
+var lastConnectError = "";
+var connectInFlight = null;
+function getDatabaseMode() {
+  if (isMongoConnected()) return "mongodb";
+  if (isDatabaseConfigured()) return "unavailable";
+  return "local";
+}
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+var CONNECT_ATTEMPTS = 2;
+var CONNECT_TIMEOUT_MS = 1e4;
+async function tryConnect() {
   const uri = process.env["MONGODB_URI"]?.trim();
-  if (uri && !uri.includes("localhost:27017/portfoliogenie")) {
+  if (!uri) return false;
+  for (let attempt = 1; attempt <= CONNECT_ATTEMPTS; attempt += 1) {
     try {
-      await mongoose.connect(uri, { serverSelectionTimeoutMS: 4e3 });
-      mongoConnected = true;
-      console.log("Connected to MongoDB via Mongoose");
-      return { mode: "mongodb" };
+      const state = mongoose.connection.readyState;
+      if (state === 1) {
+        mongoConnected = true;
+        return true;
+      }
+      if (state === 2) {
+        await mongoose.connection.asPromise();
+        mongoConnected = mongoose.connection.readyState === 1;
+        if (mongoConnected) return true;
+      } else {
+        await mongoose.connect(uri, {
+          serverSelectionTimeoutMS: CONNECT_TIMEOUT_MS,
+          connectTimeoutMS: CONNECT_TIMEOUT_MS,
+          socketTimeoutMS: 45e3,
+          maxPoolSize: 10
+        });
+        mongoConnected = mongoose.connection.readyState === 1;
+        if (mongoConnected) {
+          lastConnectError = "";
+          console.log("Connected to MongoDB via Mongoose");
+          return true;
+        }
+      }
     } catch (err) {
-      console.warn("MongoDB connection unavailable, using persistent local store:", err instanceof Error ? err.message : err);
+      mongoConnected = false;
+      lastConnectError = err instanceof Error ? err.message : String(err);
+      console.warn(
+        `MongoDB connection attempt ${attempt}/${CONNECT_ATTEMPTS} failed: ${lastConnectError}`
+      );
+      if (attempt < CONNECT_ATTEMPTS) await wait(400 * attempt);
     }
-  } else if (uri) {
-    try {
-      await mongoose.connect(uri, { serverSelectionTimeoutMS: 2e3 });
-      mongoConnected = true;
-      console.log("Connected to local MongoDB via Mongoose");
-      return { mode: "mongodb" };
-    } catch {
-      console.log("Local MongoDB daemon not running; using persistent JSON datastore (.data/portfoliogenie.json)");
-    }
-  } else {
-    console.log("MONGODB_URI not configured; using persistent JSON datastore (.data/portfoliogenie.json)");
   }
-  mongoConnected = false;
-  loadLocalStore();
-  return { mode: "local" };
+  return false;
+}
+async function ensureDatabase() {
+  if (isMongoConnected()) return true;
+  if (!isDatabaseConfigured()) return false;
+  if (!connectInFlight) {
+    connectInFlight = tryConnect().finally(() => {
+      connectInFlight = null;
+    });
+  }
+  return connectInFlight;
+}
+async function connectDatabase() {
+  if (!isDatabaseConfigured()) {
+    console.log("MONGODB_URI not configured; using persistent JSON datastore (.data/portfoliogenie.json)");
+    mongoConnected = false;
+    loadLocalStore();
+    return { mode: "local" };
+  }
+  const connected = await ensureDatabase();
+  if (connected) return { mode: "mongodb" };
+  if (localFallbackAllowed()) {
+    console.warn("MongoDB unavailable; using the local JSON datastore.");
+    mongoConnected = false;
+    loadLocalStore();
+    return { mode: "local" };
+  }
+  console.error(
+    `MongoDB is configured but unreachable: ${lastConnectError || "connection failed"}. Data requests will answer 503 until it reconnects.`
+  );
+  return { mode: "unavailable" };
 }
 
 // server/routes/authRoutes.ts
@@ -824,6 +886,26 @@ var repo = {
   }
 };
 
+// server/models/SavedPortfolio.ts
+import mongoose7, { Schema as Schema6 } from "mongoose";
+var savedPortfolioSchema = new Schema6(
+  {
+    userId: { type: Schema6.Types.ObjectId, ref: "User", required: true, index: true },
+    name: { type: String, required: true, trim: true },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    isPublished: { type: Boolean, default: false },
+    templateId: { type: String, default: "editorial" },
+    // The language this portfolio is written and shown in, saved with it.
+    language: { type: String, enum: ["en", "ar"], default: "en" },
+    theme: { type: mongoose7.Schema.Types.Mixed, default: {} },
+    sections: { type: mongoose7.Schema.Types.Mixed, default: {} },
+    seo: { type: mongoose7.Schema.Types.Mixed, default: {} },
+    content: { type: mongoose7.Schema.Types.Mixed, default: {} }
+  },
+  { timestamps: true }
+);
+var SavedPortfolioModel = mongoose7.models.SavedPortfolio || mongoose7.model("SavedPortfolio", savedPortfolioSchema);
+
 // server/utils/auth.ts
 import crypto2 from "node:crypto";
 import bcrypt from "bcryptjs";
@@ -1025,8 +1107,21 @@ async function requireAuth(req, res, next) {
     res.status(401).json({ error: "Session expired or invalid. Please sign in again." });
     return;
   }
-  const user = await repo.users.findById(verified.sub);
+  let user = null;
+  try {
+    user = await repo.users.findById(verified.sub);
+  } catch (err) {
+    console.error("Session lookup failed:", err);
+    res.setHeader("Retry-After", "2");
+    res.status(503).json({ error: "The server is starting up. Please try again in a moment." });
+    return;
+  }
   if (!user) {
+    if (isDatabaseConfigured() && !isMongoConnected()) {
+      res.setHeader("Retry-After", "2");
+      res.status(503).json({ error: "The server is starting up. Please try again in a moment." });
+      return;
+    }
     res.clearCookie(AUTH_COOKIE_NAME, {
       httpOnly: true,
       secure: true,
@@ -1070,7 +1165,7 @@ authRouter.get("/api/auth/providers-status", (_req, res) => {
     googleConfigured: Boolean(process.env["GOOGLE_CLIENT_ID"] && process.env["GOOGLE_CLIENT_SECRET"]),
     githubConfigured: Boolean(process.env["GITHUB_CLIENT_ID"] && process.env["GITHUB_CLIENT_SECRET"]),
     geminiConfigured: Boolean(process.env["GEMINI_API_KEY"]),
-    databaseMode: isMongoConnected() ? "mongodb" : "local"
+    databaseMode: getDatabaseMode()
   });
 });
 authRouter.post("/api/auth/register", async (req, res) => {
@@ -1172,6 +1267,11 @@ authRouter.delete("/api/auth/account", requireAuth, async (req, res) => {
   try {
     const user = req.authUser;
     await repo.users.purge(user.id);
+    try {
+      await SavedPortfolioModel.deleteMany({ userId: user.id });
+    } catch (savedErr) {
+      console.error("Saved portfolio cleanup on account deletion failed:", savedErr);
+    }
     res.clearCookie(AUTH_COOKIE_NAME, {
       httpOnly: true,
       secure: true,
@@ -1544,26 +1644,6 @@ import { Router as Router3 } from "express";
 import { Router as Router2 } from "express";
 import { GoogleGenAI, Type } from "@google/genai";
 
-// server/models/SavedPortfolio.ts
-import mongoose7, { Schema as Schema6 } from "mongoose";
-var savedPortfolioSchema = new Schema6(
-  {
-    userId: { type: Schema6.Types.ObjectId, ref: "User", required: true, index: true },
-    name: { type: String, required: true, trim: true },
-    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    isPublished: { type: Boolean, default: false },
-    templateId: { type: String, default: "editorial" },
-    // The language this portfolio is written and shown in, saved with it.
-    language: { type: String, enum: ["en", "ar"], default: "en" },
-    theme: { type: mongoose7.Schema.Types.Mixed, default: {} },
-    sections: { type: mongoose7.Schema.Types.Mixed, default: {} },
-    seo: { type: mongoose7.Schema.Types.Mixed, default: {} },
-    content: { type: mongoose7.Schema.Types.Mixed, default: {} }
-  },
-  { timestamps: true }
-);
-var SavedPortfolioModel = mongoose7.models.SavedPortfolio || mongoose7.model("SavedPortfolio", savedPortfolioSchema);
-
 // server/db/savedPortfolios.ts
 function stripRecord(value) {
   const copy = { ...value };
@@ -1648,7 +1728,7 @@ async function ensureSeeded(user) {
   if (!portfolio) return;
   await SavedPortfolioModel.create({
     userId: user.id,
-    name: "\u0628\u0648\u0631\u062A\u0641\u0648\u0644\u064A\u0648 1",
+    name: "Portfolio 1",
     slug: portfolio.slug,
     isPublished: portfolio.isPublished,
     templateId: portfolio.templateId,
@@ -1670,7 +1750,7 @@ async function createSavedFromWorkingSet(user, options = {}) {
   if (!portfolio) return null;
   const count = await SavedPortfolioModel.countDocuments({ userId: user.id });
   const requestedName = (options.name || "").trim();
-  const name = requestedName || `\u0628\u0648\u0631\u062A\u0641\u0648\u0644\u064A\u0648 ${count + 1}`;
+  const name = requestedName || (options.language === "ar" ? `\u0628\u0648\u0631\u062A\u0641\u0648\u0644\u064A\u0648 ${count + 1}` : `Portfolio ${count + 1}`);
   const slug = await uniqueSlug(`${portfolio.slug}-${count + 1}`);
   const doc = await SavedPortfolioModel.create({
     userId: user.id,
@@ -1807,7 +1887,12 @@ function getGeminiClient() {
     httpOptions: {
       headers: {
         "User-Agent": "PortfolioGenie-App"
-      }
+      },
+      // The SDK retries a 503 five times by default with an exponential backoff that can
+      // run past a minute, which is what used to swallow the whole 42-second budget before
+      // the app ever saw the error. One attempt here; the plan below owns the timing and
+      // moves to another model in about a second.
+      retryOptions: { attempts: 1 }
     }
   });
 }
@@ -1830,6 +1915,11 @@ function isRetryableGeminiError(err) {
     message
   );
 }
+function isUnknownModelError(err) {
+  if (geminiErrorStatus(err) === 404) return true;
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  return /NOT_FOUND|is not found|not supported for|unsupported model|model.*does not exist/i.test(message);
+}
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -1843,27 +1933,57 @@ function parseAiJson(raw) {
     throw new Error("AI_UNREADABLE_RESPONSE");
   }
 }
-async function generateContentWithRetry(ai, params, attempts = 2) {
+var AI_BUDGET_MS = 42e3;
+var AI_MIN_ATTEMPT_MS = 4e3;
+var AI_FIRST_ATTEMPT_MS = 14e3;
+var AI_FALLBACK_ATTEMPT_MS = 12e3;
+function jitteredBackoffMs(attempt) {
+  const base = Math.min(1800, 300 * 2 ** (attempt - 1));
+  return base + Math.floor(Math.random() * 350);
+}
+function withDeadline(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("AI_TIMEOUT")), Math.max(ms, 1));
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+async function generateContentWithRetry(ai, params, attempts = 6, budgetMs = AI_BUDGET_MS) {
+  const deadline = Date.now() + budgetMs;
+  const remaining = () => deadline - Date.now();
+  const primaryModel = String(params["model"] ?? "");
+  const ring = [primaryModel, ...GEMINI_MODEL_FALLBACKS[primaryModel] ?? []];
+  const plan = Array.from({ length: Math.max(1, attempts) }, (_, index) => ring[index % ring.length]);
   let lastError = null;
-  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+  for (let index = 0; index < plan.length; index += 1) {
+    const model = plan[index];
+    if (remaining() < AI_MIN_ATTEMPT_MS) break;
+    if (index > 0) {
+      const backoff = jitteredBackoffMs(index);
+      if (remaining() - backoff < AI_MIN_ATTEMPT_MS) break;
+      await sleep(backoff);
+      console.warn(`Gemini ${primaryModel} unavailable; trying ${model} (attempt ${index + 1}/${plan.length})`);
+    }
+    const attemptBudget = Math.min(index === 0 ? AI_FIRST_ATTEMPT_MS : AI_FALLBACK_ATTEMPT_MS, remaining());
     try {
-      return await ai.models.generateContent(params);
+      return await withDeadline(ai.models.generateContent({ ...params, model }), attemptBudget);
     } catch (err) {
       lastError = err;
-      if (!isRetryableGeminiError(err)) throw err;
+      const timedOut = err instanceof Error && err.message === "AI_TIMEOUT";
       console.warn(
-        `Gemini ${String(params["model"])} attempt ${attempt} failed (${geminiErrorStatus(err) ?? "unknown"}); retrying`
+        `Gemini ${model} attempt ${index + 1}/${plan.length} failed (${timedOut ? "timeout" : geminiErrorStatus(err) ?? "unknown"})`
       );
-      if (attempt < attempts) await sleep(700 * attempt);
-    }
-  }
-  const fallbacks = GEMINI_MODEL_FALLBACKS[String(params["model"] ?? "")] ?? [];
-  for (const model of fallbacks) {
-    try {
-      console.warn(`Gemini ${String(params["model"])} kept failing; retrying with ${model}`);
-      return await ai.models.generateContent({ ...params, model });
-    } catch (err) {
-      if (!isRetryableGeminiError(err)) break;
+      if (timedOut || isRetryableGeminiError(err)) continue;
+      if (index > 0 && isUnknownModelError(err)) continue;
+      throw err;
     }
   }
   throw lastError instanceof Error ? lastError : new Error("Gemini request failed");
@@ -2230,6 +2350,20 @@ aiRouter.post("/api/ai/generate", requireAuth, async (req, res) => {
     }
     if (message.includes("RESOURCE_EXHAUSTED")) {
       res.status(429).json({ error: "The generation service is at capacity. Please try again shortly." });
+      return;
+    }
+    if (message === "AI_TIMEOUT") {
+      res.status(503).json({
+        error: "The writing assistant took too long to answer. Nothing you typed was lost - press Generate again.",
+        retryable: true
+      });
+      return;
+    }
+    if (geminiErrorStatus(err) === 503 || /UNAVAILABLE|high demand|overloaded/i.test(message)) {
+      res.status(503).json({
+        error: "The writing assistant is busy right now. Nothing you typed was lost - press Generate again in a few seconds.",
+        retryable: true
+      });
       return;
     }
     res.status(500).json({ error: `Generation failed: ${message}` });
@@ -2706,6 +2840,13 @@ ${cvDecodedText}` : ""
     if (message === "AI_UNREADABLE_RESPONSE") {
       res.status(502).json({
         error: "The generated portfolio could not be read. Please press Generate Portfolio again."
+      });
+      return;
+    }
+    if (message === "AI_TIMEOUT") {
+      res.status(503).json({
+        error: "The writing assistant took too long to answer. Nothing you typed was lost - press Generate again.",
+        retryable: true
       });
       return;
     }
@@ -3601,6 +3742,11 @@ portfolioRouter.get("/api/public/portfolio/:slug", async (req, res) => {
         res.status(404).json({ error: "This portfolio is unpublished or does not exist." });
         return;
       }
+      const owner = await repo.users.findById(saved.userId);
+      if (!owner) {
+        res.status(404).json({ error: "This portfolio is unpublished or does not exist." });
+        return;
+      }
       const isPreviewSaved = String(req.query["preview"] || "") === "1";
       res.json({
         portfolio: {
@@ -3895,11 +4041,37 @@ githubRouter.post("/api/github/import", requireAuth, async (req, res) => {
 
 // server.ts
 async function createApp() {
-  await connectDatabase();
+  if (isDatabaseConfigured()) {
+    void connectDatabase();
+  } else {
+    await connectDatabase();
+  }
   const app = express();
   app.set("trust proxy", 1);
   app.use(express.json({ limit: "15mb" }));
   app.use(cookieParser());
+  app.use(async (req, res, next) => {
+    if (req.path === "/api/health") {
+      next();
+      return;
+    }
+    if (!isDatabaseConfigured() || isMongoConnected()) {
+      next();
+      return;
+    }
+    let connected = false;
+    try {
+      connected = await ensureDatabase();
+    } catch {
+      connected = false;
+    }
+    if (connected) {
+      next();
+      return;
+    }
+    res.setHeader("Retry-After", "2");
+    res.status(503).json({ error: "The server is starting up. Please try again in a moment." });
+  });
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", service: "PortfolioGenie" });
   });

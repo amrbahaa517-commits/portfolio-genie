@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { ensureUserWorkspace, repo } from '../db/repository.ts';
 import { getDatabaseMode } from '../db/database.ts';
+import { SavedPortfolioModel } from '../models/SavedPortfolio.ts';
 import {
   AUTH_COOKIE_NAME,
   AUTH_COOKIE_OPTIONS,
@@ -155,6 +156,13 @@ authRouter.delete('/api/auth/account', requireAuth, async (req: AuthenticatedReq
   try {
     const user = req.authUser!;
     await repo.users.purge(user.id);
+    // Saved portfolios live in their own collection and carry a full copy of the
+    // profile, so a published page would keep resolving after the account was gone.
+    try {
+      await SavedPortfolioModel.deleteMany({ userId: user.id });
+    } catch (savedErr) {
+      console.error('Saved portfolio cleanup on account deletion failed:', savedErr);
+    }
     res.clearCookie(AUTH_COOKIE_NAME, {
       httpOnly: true,
       secure: true,
