@@ -60,8 +60,17 @@ export function DashboardLayout({ title, breadcrumb, actions, children }: Dashbo
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
   const handleLogout = async () => {
+    setAccountMenuOpen(false);
+    await logout();
+    navigate('/login');
+  };
+
+  // Sign out and land on the login form so another account can be used right away.
+  const handleSwitchAccount = async () => {
+    setAccountMenuOpen(false);
     await logout();
     navigate('/login');
   };
@@ -193,6 +202,60 @@ export function DashboardLayout({ title, breadcrumb, actions, children }: Dashbo
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setAccountMenuOpen((open) => !open)}
+                aria-haspopup="menu"
+                aria-expanded={accountMenuOpen}
+                aria-label={language === 'ar' ? 'حسابك' : 'Your account'}
+                className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                <UserCircle className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline max-w-[160px] truncate" data-testid="header-account-email">
+                  {user?.email}
+                </span>
+              </button>
+              {accountMenuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setAccountMenuOpen(false)}
+                  />
+                  <div
+                    role="menu"
+                    className="absolute end-0 mt-2 w-64 z-50 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg p-2"
+                  >
+                    <div className="px-3 py-2">
+                      <p className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                        {language === 'ar' ? 'أنت داخل بحساب' : 'Signed in as'}
+                      </p>
+                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100 break-all">
+                        {user?.email}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleSwitchAccount}
+                      className="flex items-center gap-2.5 w-full px-3 py-2 text-sm font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                    >
+                      <UserCircle className="w-4 h-4 shrink-0" />
+                      <span>{language === 'ar' ? 'الدخول بحساب آخر' : 'Sign in with another account'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleLogout}
+                      className="flex items-center gap-2.5 w-full px-3 py-2 text-sm font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4 shrink-0" />
+                      <span>{language === 'ar' ? 'تسجيل الخروج' : 'Sign out'}</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
             <button
               type="button"
               onClick={toggleLanguage}

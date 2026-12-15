@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, ArrowRight, Languages, Moon, Sun } from 'lucide-react';
 import { OAuthButton } from '../components/OAuthButtons.tsx';
-import { AuthCheckingScreen, SessionRetryScreen } from '../components/AuthScreens.tsx';
+import { AuthCheckingScreen, SessionRetryScreen, SignedInAccountScreen } from '../components/AuthScreens.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useLanguage } from '../context/LanguageContext.tsx';
 import { useTheme } from '../context/ThemeContext.tsx';
 
 export function SignUpPage() {
-  const { user, loading, status, retrySession, registerWithEmail, refreshSession, providersStatus } = useAuth();
+  const { user, loading, status, retrySession, registerWithEmail, refreshSession, providersStatus, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { language, isRtl, toggleLanguage } = useLanguage();
   const navigate = useNavigate();
@@ -28,10 +28,6 @@ export function SignUpPage() {
   // redirect: a signed-in person must never land on "create account".
   if (loading) {
     return <AuthCheckingScreen />;
-  }
-
-  if (user) {
-    return <Navigate to={destination} replace />;
   }
 
   if (status === 'unreachable') {
@@ -54,6 +50,12 @@ export function SignUpPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  // Opening /signup while signed in must not bounce into the dashboard either:
+  // show the account that is signed in and let the person switch deliberately.
+  const handleSwitchAccount = async () => {
+    await logout();
   };
 
   const handleOAuthSuccess = async () => {
@@ -82,9 +84,11 @@ export function SignUpPage() {
           </Link>
         </div>
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <Link to="/login" className="text-xs sm:text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap">
-            {language === 'ar' ? 'تسجيل الدخول' : 'Sign in'}
-          </Link>
+          {!user && (
+            <Link to="/login" className="text-xs sm:text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap">
+              {language === 'ar' ? 'تسجيل الدخول' : 'Sign in'}
+            </Link>
+          )}
           <button
             type="button"
             onClick={toggleLanguage}
@@ -105,6 +109,15 @@ export function SignUpPage() {
       </header>
 
       <main className="flex-1 flex items-center justify-center p-6">
+        {user ? (
+          <SignedInAccountScreen
+            email={user.email}
+            fullName={user.fullName}
+            onContinue={() => navigate(destination, { replace: true })}
+            onSwitchAccount={handleSwitchAccount}
+            continueLabel={language === 'ar' ? 'الرجوع إلى لوحة التحكم' : 'Back to dashboard'}
+          />
+        ) : (
         <div dir={isRtl ? 'rtl' : 'ltr'} className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8">
           <h1 className="font-display text-2xl font-bold tracking-tight">
             {language === 'ar' ? 'أنشئ حسابك في PortfolioGenie' : 'Create your portfolio account'}
@@ -228,6 +241,7 @@ export function SignUpPage() {
             </Link>
           </p>
         </div>
+        )}
       </main>
     </div>
   );

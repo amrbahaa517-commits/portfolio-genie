@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, ArrowRight, Languages, Moon, Sun } from 'lucide-react';
 import { OAuthButton } from '../components/OAuthButtons.tsx';
-import { AuthCheckingScreen, SessionRetryScreen } from '../components/AuthScreens.tsx';
+import { AuthCheckingScreen, SessionRetryScreen, SignedInAccountScreen } from '../components/AuthScreens.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useLanguage } from '../context/LanguageContext.tsx';
 import { useTheme } from '../context/ThemeContext.tsx';
 
 export function LoginPage() {
-  const { user, loading, status, retrySession, loginWithEmail, refreshSession, providersStatus } = useAuth();
+  const { user, loading, status, retrySession, loginWithEmail, refreshSession, providersStatus, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { language, isRtl, toggleLanguage } = useLanguage();
   const navigate = useNavigate();
@@ -29,10 +29,6 @@ export function LoginPage() {
     return <AuthCheckingScreen />;
   }
 
-  if (user) {
-    return <Navigate to={destination} replace />;
-  }
-
   if (status === 'unreachable') {
     return <SessionRetryScreen onRetry={retrySession} />;
   }
@@ -49,6 +45,12 @@ export function LoginPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  // A signed-in person who opens /login wants to switch accounts, not to be
+  // thrown into the dashboard. Only an explicit click signs them out.
+  const handleSwitchAccount = async () => {
+    await logout();
   };
 
   const handleOAuthSuccess = async () => {
@@ -77,9 +79,11 @@ export function LoginPage() {
           </Link>
         </div>
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <Link to="/signup" className="text-xs sm:text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap">
-            {language === 'ar' ? 'إنشاء حساب' : 'Create account'}
-          </Link>
+          {!user && (
+            <Link to="/signup" className="text-xs sm:text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap">
+              {language === 'ar' ? 'إنشاء حساب' : 'Create account'}
+            </Link>
+          )}
           <button
             type="button"
             onClick={toggleLanguage}
@@ -100,6 +104,14 @@ export function LoginPage() {
       </header>
 
       <main className="flex-1 flex items-center justify-center p-6">
+        {user ? (
+          <SignedInAccountScreen
+            email={user.email}
+            fullName={user.fullName}
+            onContinue={() => navigate(destination, { replace: true })}
+            onSwitchAccount={handleSwitchAccount}
+          />
+        ) : (
         <div dir={isRtl ? 'rtl' : 'ltr'} className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8">
           <h1 className="font-display text-2xl font-bold tracking-tight">
             {language === 'ar' ? 'تسجيل الدخول إلى PortfolioGenie' : 'Sign in to PortfolioGenie'}
@@ -205,6 +217,7 @@ export function LoginPage() {
             </Link>
           </p>
         </div>
+        )}
       </main>
     </div>
   );
