@@ -11,10 +11,20 @@ import { useLanguage } from '../context/LanguageContext.tsx';
 
 export function LandingPage() {
   const { theme, toggleTheme } = useTheme();
-  const { user } = useAuth();
+  const { user, status } = useAuth();
   const { language, isRtl, toggleLanguage } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isAr = language === 'ar';
+
+  // The landing page paints before the session check answers, so for a moment
+  // "signed in" is not known yet. Pointing every button at /signup during that
+  // moment sent signed-in people back to the create-account form on the way in.
+  // Until the check answers, send them to the workspace, which resolves to the
+  // dashboard when they are signed in and to sign-in otherwise.
+  const sessionSettled = status === 'signed-in' || status === 'signed-out';
+  const workspaceHref = user ? '/dashboard' : sessionSettled ? '/signup' : '/dashboard';
+  const studioHref = user ? '/dashboard/generate' : sessionSettled ? '/signup' : '/dashboard/generate';
+  const accountHref = user ? '/dashboard' : sessionSettled ? '/login' : '/dashboard';
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-x-hidden">
@@ -40,13 +50,13 @@ export function LandingPage() {
               {isAr ? 'الخطط' : 'Plans'}
             </a>
             <Link
-              to={user ? '/dashboard/generate' : '/signup'}
+              to={studioHref}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               {isAr ? 'استوديو البورتفوليو' : 'Portfolio Studio'}
             </Link>
             <Link
-              to={user ? '/dashboard' : '/login'}
+              to={accountHref}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               {user ? (isAr ? 'لوحة التحكم' : 'Dashboard') : (isAr ? 'تسجيل الدخول' : 'Sign In')}
@@ -73,7 +83,7 @@ export function LandingPage() {
             </button>
 
             <Link
-              to={user ? '/dashboard' : '/signup'}
+              to={workspaceHref}
               className="hidden sm:inline-block px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               {user ? (isAr ? 'فتح مساحة العمل' : 'Open Workspace') : (isAr ? 'ابدأ مجاناً' : 'Get Started')}
@@ -115,14 +125,14 @@ export function LandingPage() {
               {isAr ? 'الخطط' : 'Plans'}
             </a>
             <Link
-              to={user ? '/dashboard/generate' : '/signup'}
+              to={studioHref}
               onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900"
             >
               {isAr ? 'استوديو البورتفوليو' : 'Portfolio Studio'}
             </Link>
             <Link
-              to={user ? '/dashboard' : '/login'}
+              to={accountHref}
               onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900"
             >
@@ -130,7 +140,7 @@ export function LandingPage() {
             </Link>
             <div className="pt-2">
               <Link
-                to={user ? '/dashboard' : '/signup'}
+                to={workspaceHref}
                 onClick={() => setMobileMenuOpen(false)}
                 className="block w-full text-center px-4 py-2.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
               >
@@ -170,7 +180,7 @@ export function LandingPage() {
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
-                  to={user ? '/dashboard/generate' : '/signup'}
+                  to={studioHref}
                   className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap"
                 >
                   <Sparkles className="w-4 h-4" />
@@ -178,7 +188,7 @@ export function LandingPage() {
                   {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                 </Link>
                 <Link
-                  to={user ? '/dashboard' : '/login'}
+                  to={accountHref}
                   className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-lg transition-colors whitespace-nowrap"
                 >
                   {user ? (isAr ? 'لوحة التحكم' : 'Go to Dashboard') : (isAr ? 'تسجيل الدخول' : 'Sign In')}
@@ -331,7 +341,7 @@ export function LandingPage() {
                 </p>
               </div>
               <Link
-                to={user ? '/dashboard/generate' : '/signup'}
+                to={studioHref}
                 className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
               >
                 {isAr ? 'أنشئ بورتفوليوك الآن ←' : 'Build yours now →'}
@@ -421,7 +431,7 @@ export function LandingPage() {
                   <li>{isAr ? 'استيراد GitHub وتحميل السيرة PDF' : 'GitHub import and CV/PDF download'}</li>
                 </ul>
                 <Link
-                  to={user ? '/dashboard' : '/signup'}
+                  to={workspaceHref}
                   className="mt-6 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
                 >
                   {user ? (isAr ? 'افتح لوحة التحكم' : 'Open Dashboard') : isAr ? 'ابدأ مجاناً' : 'Start free'}
@@ -470,13 +480,13 @@ export function LandingPage() {
             </p>
             <div className="mt-7 flex items-center justify-center gap-4">
               <Link
-                to={user ? '/dashboard' : '/signup'}
+                to={workspaceHref}
                 className="px-6 py-3 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap"
               >
                 {user ? (isAr ? 'فتح لوحة التحكم' : 'Open Dashboard') : (isAr ? 'إنشاء حساب مجاني' : 'Create Free Account')}
               </Link>
               <Link
-                to="/login"
+                to={accountHref}
                 className="px-5 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-white dark:hover:bg-slate-900 transition-colors whitespace-nowrap"
               >
                 {isAr ? 'تسجيل الدخول' : 'Sign In'}
@@ -492,10 +502,10 @@ export function LandingPage() {
             <span className="font-semibold text-slate-900 dark:text-slate-100">PortfolioGenie</span>
           </div>
           <div className="flex items-center gap-4">
-            <Link to="/login" className="hover:text-slate-900 dark:hover:text-white">
+            <Link to={accountHref} className="hover:text-slate-900 dark:hover:text-white">
               {isAr ? 'تسجيل الدخول' : 'Login'}
             </Link>
-            <Link to="/signup" className="hover:text-slate-900 dark:hover:text-white">
+            <Link to={workspaceHref} className="hover:text-slate-900 dark:hover:text-white">
               {isAr ? 'إنشاء حساب' : 'Sign Up'}
             </Link>
             <button
