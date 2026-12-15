@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import type { NextFunction, Request, Response } from 'express';
 import { repo } from '../db/repository.ts';
+import { isDatabaseConfigured, isMongoConnected } from '../db/database.ts';
 import type { UserRecord } from '../types.ts';
 
 export const AUTH_COOKIE_NAME = 'pg_auth_token';
@@ -275,8 +276,25 @@ export async function requireAuth(
     return;
   }
 
-  const user = await repo.users.findById(verified.sub);
+  let user: Awaited<ReturnType<typeof repo.users.findById>> = null;
+  try {
+    user = await repo.users.findById(verified.sub);
+  } catch (err) {
+    console.error('Session lookup failed:', err);
+    res.setHeader('Retry-After', '2');
+    res.status(503).json({ error: 'The server is starting up. Please try again in a moment.' });
+    return;
+  }
+
   if (!user) {
+    // "I could not reach the database" is not "your account is gone". A valid
+    // session cookie must survive a server hiccup; only a real lookup that found
+    // no account ends the session.
+    if (isDatabaseConfigured() && !isMongoConnected()) {
+      res.setHeader('Retry-After', '2');
+      res.status(503).json({ error: 'The server is starting up. Please try again in a moment.' });
+      return;
+    }
     res.clearCookie(AUTH_COOKIE_NAME, {
       httpOnly: true,
       secure: true,
